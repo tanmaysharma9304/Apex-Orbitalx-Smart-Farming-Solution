@@ -1,0 +1,37 @@
+crop,season,water_regime,attribute,value_as_printed,start_month,start_week,end_month,end_week,source_id,page,geographic_level,sindhanur_validated,note
+Paddy,kharif,irrigated,normal_sowing_window,1st week to 4th week of June,6,1,6,4,CRIDA-KA10-RAICHUR-2011,7,Raichur district,no,
+Paddy,kharif,rainfed,normal_sowing_window,- (not listed),,,,,CRIDA-KA10-RAICHUR-2011,7,Raichur district,no,Paddy is listed only as irrigated
+Paddy,kharif+summer,irrigated,area_2008_09_000ha,kharif irrigated 94.4; summer 70.7; total 164.4,,,,,CRIDA-KA10-RAICHUR-2011,4,Raichur district,no,
+Paddy,all,canal irrigated,normal_cropping_system,Paddy- Paddy; Paddy-Bengalgram; Paddy- Groundnut,,,,,CRIDA-KA10-RAICHUR-2011,28,Raichur district,no,"Farming situation: ""Canal irrigated area- cropping in all seasons in all types of soils"""
+Paddy,all,canal irrigated,contingency_delayed_canal_water,"Paddy- Paddy with short duration varieties; ""use 35-40 days old seedlings with 4-5 seedlings per hill. Provide additional 20 % nitrogen""",,,,,CRIDA-KA10-RAICHUR-2011,28,Raichur district,no,Contingency only; no base fertilizer dose stated in source
+Paddy,all,canal irrigated,contingency_limited_canal_water,"""Irrigate Paddy when soil shows hairline cracks""",,,,,CRIDA-KA10-RAICHUR-2011,28,Raichur district,no,
+Paddy,all,any,crop_duration,not stated in source,,,,,CRIDA-KA10-RAICHUR-2011,,Raichur district,no,
+Paddy,all,any,base_fertilizer_recommendation,not stated in source,,,,,CRIDA-KA10-RAICHUR-2011,,Raichur district,no,
+Cotton,kharif,irrigated,normal_sowing_window,1st week of May to 3rd week of July,5,1,7,3,CRIDA-KA10-RAICHUR-2011,8,Raichur district,no,
+Cotton,kharif,rainfed,normal_sowing_window,- (not listed),,,,,CRIDA-KA10-RAICHUR-2011,8,Raichur district,no,
+Cotton,kharif,irrigated,area_2008_09_000ha,26.6,,,,,CRIDA-KA10-RAICHUR-2011,4,Raichur district,no,
+Cotton,kharif,canal irrigated,contingency_delayed_canal_water,"""dibble the seeds at 90X45 cm spacing along with three sprey of NAA + DAP at 45,60 and 75 DAS""; cropping change: No Change",,,,,CRIDA-KA10-RAICHUR-2011,28,Raichur district,no,
+Cotton,kharif,canal irrigated,contingency_limited_canal_water,"""adopt alternate/skip furrow irrigation""; ""Give irrigation at critical stages""",,,,,CRIDA-KA10-RAICHUR-2011,28,Raichur district,no,
+Cotton,rabi (as printed),rainfed,farming_situation_soil,Medium to deep black soils (rabi),,,,,CRIDA-KA10-RAICHUR-2011,13,Raichur district,no,Normal-crop column (position-checked)
+Cotton,all,any,crop_duration,not stated in source,,,,,CRIDA-KA10-RAICHUR-2011,,Raichur district,no,
+Cotton,all,any,base_fertilizer_recommendation,not stated in source,,,,,CRIDA-KA10-RAICHUR-2011,,Raichur district,no,
+Groundnut,kharif,irrigated,normal_sowing_window,1st week to 4th week of July,7,1,7,4,CRIDA-KA10-RAICHUR-2011,8,Raichur district,no,
+Groundnut,rabi/summer,irrigated,normal_sowing_window,December end to January middle,12,4,1,2,CRIDA-KA10-RAICHUR-2011,8,Raichur district,no,Weeks derived from printed text
+Groundnut,kharif+summer,irrigated,area_2008_09_000ha,kharif irrigated 10.5; summer 28.7; total 39.2,,,,,CRIDA-KA10-RAICHUR-2011,4,Raichur district,no,
+Groundnut,kharif,rainfed,farming_situation_soil,"Medium deep black and red clay loamy soils (kharif and rabi); Shallow black soils and red soils (kharif): Groundnut (bunch), Groundnut (spreading)",,,,,CRIDA-KA10-RAICHUR-2011,12-13,Raichur district,no,Normal-crop column of rainfed contingency tables (position-checked)
+Groundnut,kharif,rainfed,contingency_dry_spell,"""Spraying groundnut with urea (2%) immediately after rains for quick revival""",,,,,CRIDA-KA10-RAICHUR-2011,22,Raichur district,no,
+Groundnut,all,any,crop_duration,not stated in source,,,,,CRIDA-KA10-RAICHUR-2011,,Raichur district,no,
+Groundnut,all,any,base_fertilizer_recommendation,not stated in source,,,,,CRIDA-KA10-RAICHUR-2011,,Raichur district,no,
+Redgram (pigeonpea),kharif,rainfed,normal_sowing_window,1st week to 4th week of July,7,1,7,4,CRIDA-KA10-RAICHUR-2011,8,Raichur district,no,
+Redgram (pigeonpea),kharif,irrigated,normal_sowing_window,1st week of June to 4th week of July,6,1,7,4,CRIDA-KA10-RAICHUR-2011,8,Raichur district,no,
+Redgram (pigeonpea),kharif,rainfed,area_2008_09_000ha,13.5,,,,,CRIDA-KA10-RAICHUR-2011,4,Raichur district,no,
+Redgram (pigeonpea),kharif,rainfed,farming_situation_soil,Medium deep black and red clay loamy soils (kharif and rabi),,,,,CRIDA-KA10-RAICHUR-2011,12,Raichur district,no,
+Redgram (pigeonpea),kharif,rainfed,contingency_delay_4_weeks,"""Follow dry sowing practice in redgram with ridges and furrows at 90 cm apart""; ""Use 25 % higher seed rate""; ""Grow medium duration redgram varieties eg Asha, maruti""; transplant 25-30 days old seedlings of BSMR-736/Asha",,,,,CRIDA-KA10-RAICHUR-2011,14,Raichur district,no,Varieties named for contingency use only
+Redgram (pigeonpea),all,any,base_fertilizer_recommendation,not stated in source,,,,,CRIDA-KA10-RAICHUR-2011,,Raichur district,no,
+Bengalgram (chickpea),rabi,rainfed,normal_sowing_window,1st week of October to 4th week of November,10,1,11,4,CRIDA-KA10-RAICHUR-2011,7,Raichur district,no,
+Bengalgram (chickpea),rabi,irrigated,normal_sowing_window,1st week to 4th week of June,,,,,CRIDA-KA10-RAICHUR-2011,7,Raichur district,no,FLAG: printed value implausible for a rabi crop; recorded as printed; NOT used
+Bengalgram (chickpea),rabi,rainfed,farming_situation_soil,Medium to deep black soils (rabi),,,,,CRIDA-KA10-RAICHUR-2011,13,Raichur district,no,Normal-crop column (position-checked)
+Bengalgram (chickpea),rabi,rainfed,area_2008_09_000ha,76.5,,,,,CRIDA-KA10-RAICHUR-2011,4,Raichur district,no,
+Bengalgram (chickpea),rabi,canal irrigated,normal_cropping_system,Paddy-Bengalgram; Sunflower- Bengalgram,,,,,CRIDA-KA10-RAICHUR-2011,28,Raichur district,no,
+Bengalgram (chickpea),all,any,base_fertilizer_recommendation,not stated in source,,,,,CRIDA-KA10-RAICHUR-2011,,Raichur district,no,
+Maize,all,any,any,not covered by source (not among major crops listed for 2008-09),,,,,CRIDA-KA10-RAICHUR-2011,4,Raichur district,no,No verified recommendation available

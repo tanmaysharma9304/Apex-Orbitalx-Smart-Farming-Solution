@@ -1,0 +1,62 @@
+# ============================================================
+# Apex OrbitalX - root .gitignore
+# Patterns without a leading "/" apply in every sub-folder.
+# ============================================================
+
+# ---------- Secrets / environment files ----------
+# Real credentials and JWT secrets must never be committed.
+.env
+.env.*
+*.env
+# ...but the placeholder template IS committed so others know what to set.
+!.env.example
+
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ---------- Virtual environments ----------
+.venv/
+venv/
+env/
+ENV/
+
+# ---------- Node / Vite (frontend) ----------
+node_modules/
+dist/
+dist-ssr/
+*.local
+.vite/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ---------- Logs & databases dumped locally ----------
+logs/
+*.log
+*.sqlite3
+*.dump
+
+# ---------- Editors / OS ----------
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+
+# ---------- Raw downloaded datasets (Phase 3) ----------
+# Third-party samples stay local; each has its own licence.
+Apex-OrbitalX/data/raw/
+Apex-OrbitalX/data/derived/

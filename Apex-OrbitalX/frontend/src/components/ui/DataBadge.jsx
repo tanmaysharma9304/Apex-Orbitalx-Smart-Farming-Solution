@@ -1,0 +1,30 @@
+import { useLanguage } from "../../i18n/LanguageContext";
+
+// Says where a number comes from, so simulated or estimated data is never
+// mistaken for real observations.
+//   live      - real data from a named source (e.g. Open-Meteo)
+//   estimate  - calculated by Apex OrbitalX from real data
+//   guidance  - general reference information, not specific to the farm
+//   simulated - made-up illustration, NOT real data
+//   input     - numbers the farmer typed in
+//   experimental - provisional analysis, NOT validated (e.g. the SPI drought index)
+const LABELS = {
+  live: "LIVE",
+  estimate: "ESTIMATE",
+  guidance: "GENERAL GUIDANCE",
+  simulated: "SIMULATED",
+  input: "YOUR INPUT",
+  experimental: "PROVISIONAL / EXPERIMENTAL",
+};
+
+function DataBadge({ kind, source, title }) {
+  const { t } = useLanguage();
+  const text = t(LABELS[kind] || kind) + (source ? ` · ${source}` : "");
+  return (
+    <span className={`data-badge ${kind}`} title={title}>
+      {text}
+    </span>
+  );
+}
+
+export default DataBadge;

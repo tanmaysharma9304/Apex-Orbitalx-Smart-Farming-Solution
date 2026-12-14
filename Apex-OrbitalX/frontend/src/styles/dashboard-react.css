@@ -1,0 +1,232 @@
+/* ==========================================================================
+   React-specific additions. The original design lives untouched in
+   dashboard.css; this file only styles elements the original did not have.
+   Everything uses the original CSS variables, so light/dark themes work.
+   ========================================================================== */
+
+/* Fixed Sindhanur location chip (replaces the original district <select>) */
+.chip.loc-fixed { cursor: default; }
+.chip .loc-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 42vw;
+}
+
+/* Theme toggle button (the original created it in JavaScript with font-size:20px) */
+.iconbtn.theme-btn { font-size: 20px; }
+
+/* Popover texts */
+.pop .pop-empty { padding: 4px 10px 10px; margin: 0; font-size: 13px; }
+.pop .pop-sub { margin: 0 10px 6px; display: block; }
+
+/* "Coming soon" page */
+.soon-panel { max-width: 760px; }
+.soon-h { margin: 12px 0 4px; font-size: 14px; }
+.soon-p { margin: 0; color: var(--ink); line-height: 1.55; }
+.soon-actions { margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* Settings: fixed location row */
+.fixed-value {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-weight: 400;
+}
+.fixed-value .ic { color: #16a34a; margin-top: 1px; }
+.fixed-value small { display: block; margin-top: 2px; }
+
+/* Profile page */
+.profile-list { margin: 0; display: grid; gap: 0; }
+.profile-list > div {
+  display: grid;
+  grid-template-columns: minmax(110px, 160px) 1fr;
+  gap: 12px;
+  padding: 10px 2px;
+  border-top: 1px solid var(--line);
+}
+.profile-list > div:first-child { border-top: 0; }
+.profile-list dt { color: var(--muted); font-weight: 600; }
+.profile-list dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.profile-msg { margin: 10px 0 0; font-size: 13px; }
+.profile-msg.ok { color: var(--good); }
+.profile-msg.err { color: var(--crit); }
+
+/* Phone-width top bar.
+   The original dashboard pushed the theme, bell, language and profile buttons
+   off-screen below ~640px. Here everything stays reachable:
+   - buttons and gaps tighten,
+   - the location chip shrinks with an ellipsis ("Sindhanur, …"),
+   - the language chip shows only its icon; the real <select> is stretched
+     invisibly over it, so tapping the icon still opens the language picker. */
+.chip.loc-fixed { min-width: 0; overflow: hidden; }
+.chip .loc-text { min-width: 0; }
+
+@media (max-width: 640px) {
+  .top { gap: 6px; padding-left: 10px; padding-right: max(10px, env(safe-area-inset-right, 0px)); }
+  .top .iconbtn { width: 36px; height: 36px; }
+  .chip { padding: 8px 10px; gap: 6px; font-size: 15px; }
+  .chip .loc-text { max-width: none; }
+  .chip.lang { padding: 8px; flex: none; }
+  .chip.lang select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    padding: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .chip.lang .chev { display: none; }
+}
+
+/* ---- Step 2b: home dashboard additions ---------------------------------- */
+/* Data-source badges: every number says where it comes from. */
+.data-badge, .adv span.data-badge {
+  display: inline-block; flex: none; padding: 2px 8px; border-radius: 999px;
+  font-size: 11px; font-weight: 800; letter-spacing: .3px; line-height: 1.6;
+  border: 1px solid; white-space: nowrap;
+}
+span.data-badge.live, .adv span.data-badge.live { color: #15803d; background: #dff3e4; border-color: #9fd8ad; }
+span.data-badge.estimate, .adv span.data-badge.estimate { color: #1d4ed8; background: #dce8ff; border-color: #a8c3f5; }
+span.data-badge.guidance, .adv span.data-badge.guidance { color: #475569; background: #eef2f7; border-color: #cbd5e1; }
+span.data-badge.simulated, .adv span.data-badge.simulated { color: #92400e; background: #fdf0d5; border-color: #efcc86; }
+span.data-badge.input, .adv span.data-badge.input { color: #6d28d9; background: #efe7ff; border-color: #c9b5f5; }
+.ph .data-badge + .link, .ph .data-badge + .sel { margin-left: 4px; }
+
+/* Hero greeting line */
+.hero-greet { margin: 0 0 6px !important; font-size: 15px !important; opacity: .9; }
+
+/* Small notes under widgets, loading / error states */
+.small-note { margin: 10px 0 0; font-size: 12.5px; line-height: 1.5; }
+.small-note a, .pop a { color: var(--info); font-weight: 700; }
+.src-line { margin: 8px 0 0; font-size: 12.5px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.widget-msg { margin: 8px 0; font-size: 14px; }
+.widget-err { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.widget-err p { margin: 0; }
+.alert .alert-line { display: flex; align-items: center; gap: 6px; }
+.alert .alert-line .ic { width: 16px; height: 16px; flex: none; }
+.alert .alert-advice { margin-top: 6px !important; font-size: 13px !important; }
+
+/* SIMULATED stamp over the sample NDVI image */
+.ndvi .sim-stamp {
+  position: absolute; top: 8px; left: 8px; padding: 3px 10px; border-radius: 6px;
+  background: rgba(146, 64, 14, .88); color: #fff; font-size: 12px; font-weight: 800; letter-spacing: .6px;
+  pointer-events: none;
+}
+
+/* Bell popover risk items */
+.pop .it .badge { flex: none; align-self: flex-start; padding: 2px 10px; font-size: 12px; }
+.pop .it b { display: block; }
+
+/* Panel headers wrap instead of clipping links in narrow columns */
+.ph { flex-wrap: wrap; row-gap: 6px; }
+.ph h3 { min-width: min-content; }
+/* Sowing rows: the pill drops below the text when the column is narrow */
+.sow .row { flex-wrap: wrap; }
+.sow .row .t { flex: 1 1 140px; }
+.sow .row .t span { display: block; }
+
+/* ---- Step 2c: inner pages ------------------------------------------------ */
+/* Responsive grids used by the original inner pages (auto-fit columns). */
+.g2.g2-auto { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.g3.g3-auto { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+.g2.form-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); }
+.g2.result-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); }
+
+/* Hazard icon box (same look as the Home alert card) */
+.hz-box { width: 56px; height: 56px; flex: none; border-radius: 10px; background: var(--card); display: grid; place-items: center; }
+.hz-box > div { width: 34px; }
+
+/* Notice strip with a data badge */
+.notice-panel { display: flex; gap: 10px; align-items: flex-start; flex-wrap: wrap; }
+.notice-panel p { margin: 0; flex: 1 1 260px; }
+
+/* Weather chart: scrolls sideways on phones instead of squashing */
+.chart-wrap { padding: 8px; overflow-x: auto; }
+.wx-chart { width: 100%; min-width: 640px; height: auto; display: block; }
+
+/* Forms */
+.form-error { color: var(--crit); font-size: 12.5px; font-weight: 600; margin: 4px 0 0; }
+.field input[aria-invalid="true"] { border-color: var(--crit); }
+.form-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.crop-search { min-width: min(220px, 100%); }
+.result-card { padding: 12px; }
+.result-card b { display: block; font-size: 20px; }
+.result-card b.good { color: var(--good); }
+.result-card b.crit { color: var(--crit); }
+
+/* Today page */
+.today-wx { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.today-wx > svg { width: 52px; height: 52px; flex: none; }
+.today-wx .t { flex: 1 1 220px; display: grid; gap: 2px; }
+.panel.task p { margin: 0; font-size: 15px; }
+.panel.task.warn { border-left: 4px solid var(--warn, #d97706); }
+.panel.task.ok { border-left: 4px solid var(--good); }
+
+/* Advisory page cards */
+.adv.adv-page { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); align-items: start; }
+.advc { flex-direction: column; }
+.advc-head { display: flex; gap: 12px; text-align: left; width: 100%; align-items: flex-start; color: inherit; }
+.advc .chev { width: 20px; height: 20px; flex: none; transition: transform .2s; }
+.advc .chev.up { transform: rotate(180deg); }
+.advc .steps { margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.5; }
+
+/* Crop growth */
+.track.progress { height: 12px; margin: 10px 0; }
+.track.progress i { display: block; height: 100%; background: #1f9d4d; }
+.card.stage { padding: 10px; margin-bottom: 6px; }
+.card.stage.current { border: 2px solid var(--blue); }
+
+/* Schemes */
+.panel.scheme p { margin: 0 0 8px; font-size: 14px; line-height: 1.5; }
+.hbp p { margin: 0; }
+
+/* Phase 3: backend served an older cached forecast */
+.stale-note { color: var(--warn); font-weight: 600; }
+
+/* ---------- Phase 3 Step 5: provisional SPI drought index ---------- */
+:root { --spi-dry: #b45309; --spi-wet: #2563eb; --spi-flag: #94a3b8; }
+:root[data-theme="dark"] { --spi-dry: #d97706; --spi-wet: #3b82f6; --spi-flag: #64748b; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --spi-dry: #d97706; --spi-wet: #3b82f6; --spi-flag: #64748b; } }
+span.data-badge.experimental, .adv span.data-badge.experimental { color: #9a3412; background: #ffedd5; border-color: #fdba74; }
+.spi-banner { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 12px;
+  border: 2px solid #ea580c; background: #fff7ed; color: #7c2d12; }
+.spi-banner strong { display: block; font-size: 15px; letter-spacing: .2px; }
+.spi-banner p { margin: 4px 0 0; }
+:root[data-theme="dark"] .spi-banner { background: #3a1d0c; color: #fed7aa; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .spi-banner { background: #3a1d0c; color: #fed7aa; } }
+.spi-controls { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin: 4px 0 8px; }
+.spi-controls select { margin-left: 4px; padding: 4px 6px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+.spi-check { display: inline-flex; gap: 6px; align-items: center; }
+.spi-sub { margin: 6px 0; font-size: 13px; }
+.spi-chart { min-width: 720px; outline-offset: 2px; }
+.spi-chart .spi-dry, .spi-legend .spi-dry { fill: var(--spi-dry); background: var(--spi-dry); }
+.spi-chart .spi-wet, .spi-legend .spi-wet { fill: var(--spi-wet); background: var(--spi-wet); }
+.spi-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; list-style: none; padding: 0; margin: 8px 0 4px; font-size: 13px; }
+.spi-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.spi-legend .sw { width: 14px; height: 10px; border-radius: 2px; display: inline-block; }
+.spi-legend .sw.line { height: 0; border-top: 2px solid var(--ink); opacity: .55; }
+.spi-legend .sw.hatch { background: repeating-linear-gradient(45deg, var(--spi-flag) 0 2px, transparent 2px 5px); border: 1px solid var(--line); }
+.spi-readout { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; margin: 6px 0; padding: 8px 10px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 10px; font-size: 13px; min-height: 22px; }
+.spi-tag { font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 999px; border: 1px solid; }
+.spi-tag.warn { color: #92400e; border-color: #efcc86; background: #fdf0d5; }
+.spi-tag.flag { color: #334155; border-color: #cbd5e1; background: #eef2f7; }
+.spi-periods, .spi-flags, .spi-warnings { margin: 6px 0; padding-left: 18px; display: grid; gap: 6px; }
+.spi-periods { list-style: none; padding-left: 0; max-height: 460px; overflow-y: auto; }
+.spi-periods li { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; padding: 6px 0; border-top: 1px solid var(--line); }
+.spi-flags { list-style: none; padding-left: 0; }
+.spi-meta { display: grid; grid-template-columns: max-content 1fr; gap: 6px 12px; margin: 6px 0; font-size: 13px; }
+.spi-meta dt { color: var(--muted); font-weight: 600; }
+.spi-meta dd { margin: 0; }
+.spi-table summary { cursor: pointer; font-weight: 600; margin-top: 6px; }
+.spi-table-scroll { max-height: 320px; overflow: auto; margin-top: 6px; }
+.spi-table table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+.spi-table th, .spi-table td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.spi-table th { position: sticky; top: 0; background: var(--panel); }
+.spi-table tr.suspect td { background: rgba(148, 163, 184, .15); }

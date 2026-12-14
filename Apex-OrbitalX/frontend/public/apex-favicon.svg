@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Apex OrbitalX tab icon: brand navy tile with the dashboard's satellite icon in brand cyan -->
+  <rect width="32" height="32" rx="7" fill="#0a1a38"/>
+  <g transform="translate(4 4)" fill="none" stroke="#2ad4e8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 4l5 5M15 15l5 5M10 6l4 4-4 4-4-4zM14 10l4-4M3 21a8 8 0 0 1 4-4"/>
+    <path d="M3 14a7 7 0 0 1 7 7"/>
+  </g>
+</svg>

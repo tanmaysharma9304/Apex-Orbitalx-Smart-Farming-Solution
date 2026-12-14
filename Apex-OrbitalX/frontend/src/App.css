@@ -1,0 +1,191 @@
+
+* {
+  box-sizing: border-box;
+}
+
+/* Login / registration screens only.
+   These rules used to be applied globally (body font) or inherited from the
+   Vite template index.css. They are now scoped to .app-container so the
+   login keeps its look while the dashboard uses its own original styles. */
+.app-container {
+  font-family: Arial, sans-serif;
+  font-size: 18px;
+  line-height: 145%;
+  letter-spacing: 0.18px;
+  color: #6b6375;
+  text-align: center;
+}
+
+.app-container p {
+  margin: 0;
+}
+
+.app-container h1,
+.app-container h2 {
+  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  font-weight: 500;
+}
+
+.app-container h1 {
+  font-size: 56px;
+  letter-spacing: -1.68px;
+}
+
+.app-container h2 {
+  font-size: 24px;
+  line-height: 118%;
+  letter-spacing: -0.24px;
+}
+
+@media (max-width: 1024px) {
+  .app-container { font-size: 16px; }
+  .app-container h1 { font-size: 36px; }
+  .app-container h2 { font-size: 20px; }
+}
+
+.app-container {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  background: linear-gradient(145deg, #0a1a38, #10265a);
+}
+
+.login-card {
+  width: 100%;
+  max-width: 420px;
+  background: white;
+  padding: 35px;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: 0 15px 45px rgba(0, 0, 0, 0.3);
+}
+
+.login-card h1 {
+  color: #10265a;
+  margin: 0;
+  text-align: center;
+}
+
+.login-card h2 {
+  margin: 12px 0;
+  text-align: center;
+  color: #10265a;
+}
+
+.login-card > p {
+  text-align: center;
+  color: #64748b;
+  margin: 0;
+}
+
+.login-card label {
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.login-card input {
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 15px;
+}
+
+.login-card button {
+  padding: 13px;
+  background: #1d4ed8;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.login-card button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.error-message {
+  color: #b91c1c;
+  background: #fee2e2;
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.farmer-details {
+  background: #f1f5f9;
+  border-radius: 10px;
+  padding: 12px;
+  overflow-wrap: anywhere;
+}
+
+.note {
+  font-size: 12px;
+  margin-top: 10px !important;
+}
+
+/* ---------- Phase 1 additions (login design unchanged above) ---------- */
+
+.success-message {
+  color: #166534;
+  background: #dcfce7;
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.info-message {
+  color: #1e3a8a;
+  background: #dbeafe;
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+/* Text-style button for "Create an account" / "Log in" links.
+   Higher specificity than ".login-card button" so it is not a blue block. */
+.login-card .link-button {
+  background: none;
+  color: #1d4ed8;
+  padding: 0;
+  font-size: 14px;
+  text-decoration: underline;
+}
+
+.login-card .secondary-button {
+  background: #ffffff;
+  color: #10265a;
+  border: 1px solid #cbd5e1;
+}
+
+.login-card .form-switch {
+  text-align: center;
+  color: #64748b;
+  font-size: 14px;
+  margin: 0;
+}
+
+.scope-info {
+  background: #f1f5f9;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 14px;
+  color: #10265a;
+}
+
+.scope-info span {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.login-card .status-text {
+  margin: 10px 0;
+}

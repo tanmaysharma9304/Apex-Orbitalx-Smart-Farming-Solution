@@ -1,0 +1,23 @@
+# Apex OrbitalX backend - direct dependencies.
+# Versions are pinned to what is installed in backend/.venv and known to work.
+# Install with:  pip install -r requirements.txt
+
+# Web framework + ASGI server
+fastapi==0.168.0
+uvicorn==0.56.0
+pydantic==2.14.4
+pydantic-settings==2.16.4
+
+# Database: ORM + PostgreSQL driver (psycopg 3, with prebuilt binary)
+SQLAlchemy==2.1.10
+psycopg[binary]==3.3.10
+
+# Security: Argon2 password hashing + JWT tokens
+pwdlib[argon2]==0.4.2
+PyJWT==2.15.1
+
+# Loads variables from .env (also used internally by pydantic-settings)
+python-dotenv==1.2.4
+
+# HTTP client: backend calls to Open-Meteo (Phase 3) and FastAPI's TestClient
+httpx==0.29.0
