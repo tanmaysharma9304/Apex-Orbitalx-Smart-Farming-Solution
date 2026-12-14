@@ -1,0 +1,16 @@
+State_Name,District_Name,Crop_Year,Season,Crop,Area,Production
+Karnataka,RAICHUR,2008,Kharif     ,Rice,100000,300000
+Karnataka,RAICHUR,2009,Kharif     ,Rice,100000,310000
+Karnataka,RAICHUR,2010,Kharif     ,Rice,100000,320000
+Karnataka,RAICHUR,2010,Kharif     ,Rice,100000,320000
+Karnataka,Raichur ,2011,Kharif     ,Rice,100000,330000
+Karnataka,RAICHUR,2009,Rabi       ,Jowar,50000,40000
+Karnataka,RAICHUR,2009,Rabi       ,Jowar,50000,45000
+Karnataka,RAICHUR,2010,Kharif     ,Groundnut,20000,
+Karnataka,RAICHUR,2011,Kharif     ,Groundnut,0,100
+Karnataka,RAICHUR,2012,Kharif     ,Groundnut,1,500
+Karnataka,RAICHUR,1997,Kharif     ,Rice,100000,280000
+Karnataka,RAICHUR,2002,Kharif     ,Rice,100000,250000
+Karnataka,RAICHUR,2010,Kharif     ,Cotton(lint),80000,120000
+Karnataka,KOPPAL,2010,Kharif     ,Rice,60000,200000
+Andhra Pradesh,KURNOOL,2010,Kharif     ,Rice,90000,250000

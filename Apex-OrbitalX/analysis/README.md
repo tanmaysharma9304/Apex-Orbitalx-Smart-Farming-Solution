@@ -13,6 +13,10 @@ Standard-library Python only; not imported by the app. Run from `Apex-OrbitalX/`
 | `run_spi_pipeline.py <data/raw> <data/derived>` | Step 4 pipeline: primary + 3x3 companion, McKee categories, UNCERTAIN marking, flags, checksummed metadata — PROVISIONAL/EXPERIMENTAL |
 | `compare_series.py <data/derived>` | SPI agreement between rainfall series |
 | `suitability.py [crop_requirements.csv]` | Rule-based suitability engine; rejects unsourced requirements (numeric table empty); `load_reference` + `sowing_options` use `crop_reference_raichur.csv` (Raichur district, cited) |
+| `validate_yield_data.py [--yield-dir] [--out]` | Inspect incoming crop-yield CSVs read-only → `data/derived/yield/validation/` (stdlib). See `docs/YIELD_DATA_GUIDE.md` |
+| `yield_data.py`, `yield_features.py` | Yield reading/validation and feature engineering modules (stdlib) |
+| `train_yield_model.py [--pooled] [--features ...] [--test-years N]` | Raichur **district** yield: gate → chronological split → validation → test; RF/XGBoost/Ridge vs baselines. Needs numpy, scikit-learn, xgboost (system Python, not backend venv). Refuses synthetic input. Exit 3 = insufficient data |
 | `tests/test_analysis.py` | `python analysis/tests/test_analysis.py -v` |
+| `tests/test_yield_model.py` | Yield pipeline tests; synthetic fixtures in `tests/fixtures/yield/` and temp folders only |
 
 Raw and derived data are git-ignored. See `docs/DATASET_INSPECTION.md` and `docs/ML_FEASIBILITY_REPORT.md`.

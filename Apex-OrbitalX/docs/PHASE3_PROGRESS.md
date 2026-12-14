@@ -9,7 +9,7 @@ _Last updated: 2026-12-14. Read `PHASE2_PROGRESS.md` first: its ground rules sti
 | 1. Weather API migration (Open-Meteo behind FastAPI) | ✅ Done, approved by owner |
 | 2. Agricultural dataset inspection | 🟡 Rainfall/weather/soil inspected (`DATASET_INSPECTION.md`); yield and NDVI need owner action; SPI not yet validated |
 | 3. ML feasibility and architecture | ✅ Approved by owner. Follow-up done: rainfall series chosen, quality-gated SPI (provisional), IMD temperature, suitability engine (table empty) |
-| 4. Model development | 🟡 Provisional SPI implemented (PROVISIONAL/EXPERIMENTAL, not validated, not in app). No ML trained |
+| 4. Model development | 🟡 Provisional SPI implemented (PROVISIONAL/EXPERIMENTAL). Yield model: pipeline ready and tested, **not trained: 0 real yield records** (`YIELD_MODEL_REPORT.md`) |
 | 5. Frontend integration | 🟡 Provisional SPI shown on a separate dashboard page, labelled PROVISIONAL / EXPERIMENTAL; not validated, no alerts. Awaiting owner review |
 
 ## Step 1: Weather API migration ✅
@@ -206,6 +206,54 @@ Details: `DATASET_INSPECTION.md` §7.
 - SPI-1 is missing in dry-season months.
 - Data ends Dec 2025. The derived files are git-ignored, so another machine must run the pipeline first, or the page shows "not available".
 - Translations of API warning text are English only.
+
+## Yield model (2026-12-14) — NOT TRAINED, insufficient data
+
+Details: `YIELD_MODEL_REPORT.md`.
+- **Audit:** 0 Raichur yield records.
+  - data.gov.in DES download needs a login or API key (GODL-India licence).
+  - ICRISAT DLD and the APY portal time out.
+  - The 2011 contingency plan has a single 2005–08 average per crop.
+- **New:** `analysis/train_yield_model.py`. Audit → quality gate (≥ 20 usable years, verified units, flagged years excluded) → rolling-origin trend / mean baselines, Ridge, RF and XGBoost → MAE, RMSE, R². Saves pipeline + trend + metadata only if it beats the trend baseline.
+  - Real run: exit 3, "INSUFFICIENT DATA"; nothing trained or saved.
+- **Tests:** `analysis/tests/test_yield_model.py` 11/11, synthetic values in temporary folders only (includes a no-lookahead test). Analysis tests 27/27.
+- **Scope:** any model will be a **Raichur district estimate**, never Sindhanur or field-level. Nothing installed, no app/frontend change, nothing committed.
+
+## Yield pipeline prepared (2026-12-14) — still NOT TRAINED
+
+Details: `YIELD_MODEL_REPORT.md` §5 and §8; team instructions: `YIELD_DATA_GUIDE.md`.
+
+**Reused:**
+- `spi.py`: rainfall loader and 2002–03 flags.
+- IMD temperature extracts.
+- SoilGrids points.
+
+**New modules:**
+- `analysis/yield_data.py`: reading and checks (missing values, duplicates, units, outliers, geographical coverage, taluk separation).
+- `analysis/yield_features.py`: weather, irrigation, area and soil features; only available ones are used; fixed priority.
+- `analysis/validate_yield_data.py`: read-only inspector, hash before/after.
+- `analysis/train_yield_model.py`, rewritten: chronological test set + rolling validation; RF / XGBoost / Ridge vs trend / mean / persistence baselines; MAE, RMSE, R²; saves pipeline + metadata; refuses synthetic input.
+
+**Fixtures:** `analysis/tests/fixtures/yield/` (synthetic, labelled).
+
+**Folder:** created `data/raw/crop-yield/` (git-ignored) with a pointer README.
+
+**Real runs:**
+- Validator exit 1 (no CSV).
+- Trainer exit 3 (insufficient data).
+- No model exists.
+
+**Tests:**
+- Yield 22/22 (system Python); 22 with 6 skipped in backend venv.
+- Analysis 27/27.
+
+**Remaining dependencies:**
+- Real Raichur crop statistics (owner/team).
+- Cotton units confirmation.
+- Canal-release data for paddy.
+- A district-wide IMD rainfall extract (current rainfall features cover only the Sindhanur part of Raichur).
+
+**Start training when data arrives:** see `YIELD_DATA_GUIDE.md` §3–4.
 
 ## Exact next steps
 
