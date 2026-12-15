@@ -22,6 +22,7 @@ from security import (
 
 from crop_yield import MAX_AREA, YieldBaseline, YieldDataUnavailable, yield_baseline_service
 from drought import DroughtDataUnavailable, DroughtIndex, drought_service
+from soil import AreaSoil, SoilDataUnavailable, area_soil_service
 from weather import Forecast, WeatherUnavailable, weather_service
 
 logger = logging.getLogger("apex_orbitalx")
@@ -246,3 +247,22 @@ def get_yield_baseline(
     # no-cache: newly added crop records must show at once, not after an old copy expires
     response.headers["Cache-Control"] = "private, no-cache"
     return baseline
+
+
+# Usual soil around Sindhanur: modelled estimates (ISRIC SoilGrids), not a soil
+# test of the farmer's field. No parameters: the location is fixed.
+@app.get("/api/soil/area", response_model=AreaSoil)
+def get_area_soil(
+    response: Response,
+    current_farmer: Farmer = Depends(get_current_farmer),
+):
+    try:
+        soil = area_soil_service.get()
+    except SoilDataUnavailable as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=str(exc),
+            headers={"Retry-After": "300"},
+        ) from exc
+    response.headers["Cache-Control"] = "private, max-age=3600"
+    return soil

@@ -1,3 +1,4 @@
+import JourneyPanel from "../components/lifecycle/JourneyPanel";
 import AdvisoryPanel from "../components/widgets/AdvisoryPanel";
 import CropGroupsPanel from "../components/widgets/CropGroupsPanel";
 import HazardRiskPanel from "../components/widgets/HazardRiskPanel";
@@ -14,6 +15,7 @@ function Home({ onNavigate }) {
     <div className="home">
       <HeroBanner />
       <div className="work">
+        <JourneyPanel onNavigate={onNavigate} />
         <div className="g2">
           <CropGroupsPanel onNavigate={onNavigate} />
           <HazardRiskPanel onNavigate={onNavigate} />

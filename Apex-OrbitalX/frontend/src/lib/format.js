@@ -52,3 +52,9 @@ export function dayLabel(iso, index, locale = "en-IN") {
 export function monthName(month, locale = "en-IN") {
   return formatDate(new Date(2000, month - 1, 1), locale, { month: "short" });
 }
+
+// local Date or time -> "2026-12-14" (no UTC shift)
+export function toISODate(date) {
+  const d = new Date(date);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}

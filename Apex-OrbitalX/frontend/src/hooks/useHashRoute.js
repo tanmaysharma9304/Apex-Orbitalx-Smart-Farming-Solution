@@ -8,7 +8,7 @@ import { DEFAULT_PAGE, findPage } from "../config/navigation";
 //   - links can point at a page.
 function pageFromHash() {
   const id = window.location.hash.replace(/^#\/?/, "").split(/[?/]/)[0];
-  return findPage(id) ? id : DEFAULT_PAGE;
+  return findPage(id)?.id ?? DEFAULT_PAGE; // old ids resolve to their new page
 }
 
 export function useHashRoute() {
@@ -21,7 +21,7 @@ export function useHashRoute() {
   }, []);
 
   const navigate = useCallback((id) => {
-    const target = findPage(id) ? id : DEFAULT_PAGE;
+    const target = findPage(id)?.id ?? DEFAULT_PAGE;
     if (window.location.hash !== `#/${target}`) window.location.hash = `/${target}`;
     else setPage(target);
   }, []);

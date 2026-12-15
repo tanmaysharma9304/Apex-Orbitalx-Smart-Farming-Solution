@@ -7,11 +7,10 @@ import PageHeader from "./PageHeader";
 // (for example because it showed invented data).
 function ComingSoon({ page, onNavigate, title, subtitle }) {
   const { t } = useLanguage();
-  const when = page.plannedFor;
 
   return (
     <>
-      <PageHeader title={title || t(page.label)} subtitle={subtitle || t("Coming in {when}", { when })} />
+      <PageHeader title={title || t(page.label)} subtitle={subtitle || t("Coming soon")} />
       <div className="work">
         <section className="panel soon-panel">
           <div className="ph">
@@ -19,7 +18,7 @@ function ComingSoon({ page, onNavigate, title, subtitle }) {
               <Icon name={page.icon} />
               {t("Coming soon")}
             </h3>
-            <span className="pill Medium">{when}</span>
+            <span className="pill Medium">{t("Planned")}</span>
           </div>
 
           {page.about && (

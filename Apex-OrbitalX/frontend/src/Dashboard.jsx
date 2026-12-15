@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import DashboardLayout from "./components/layout/DashboardLayout";
+import StageHost from "./components/lifecycle/StageHost";
+import { findStage } from "./config/lifecycle";
 import { findPage } from "./config/navigation";
 import { ForecastProvider } from "./context/ForecastContext";
+import { JourneyProvider } from "./context/JourneyContext";
 import { useHashRoute } from "./hooks/useHashRoute";
 import AdvisoryPage from "./pages/AdvisoryPage";
 import ComingSoon from "./pages/ComingSoon";
@@ -52,7 +55,9 @@ function Dashboard() {
   }, [page]);
 
   const Page = PAGES[page];
-  const content = Page ? (
+  const content = findStage(page) ? (
+    <StageHost stageId={page} onNavigate={navigate} />
+  ) : Page ? (
     <Page onNavigate={navigate} />
   ) : (
     <ComingSoon page={findPage(page)} onNavigate={navigate} />
@@ -61,14 +66,16 @@ function Dashboard() {
   // One live forecast fetch, shared by the Home widgets and the top-bar bell.
   return (
     <ForecastProvider>
-      <DashboardLayout
-        currentPage={page}
-        sideOpen={sideOpen}
-        setSideOpen={setSideOpen}
-        onNavigate={navigate}
-      >
-        {content}
-      </DashboardLayout>
+      <JourneyProvider>
+        <DashboardLayout
+          currentPage={page}
+          sideOpen={sideOpen}
+          setSideOpen={setSideOpen}
+          onNavigate={navigate}
+        >
+          {content}
+        </DashboardLayout>
+      </JourneyProvider>
     </ForecastProvider>
   );
 }

@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import BottomNav from "../lifecycle/BottomNav";
 import IconSprite from "../ui/IconSprite";
 import Sidebar from "./Sidebar";
 import TopBar from "./TopBar";
@@ -15,6 +16,15 @@ function DashboardLayout({ currentPage, sideOpen, setSideOpen, onNavigate, child
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [sideOpen, setSideOpen]);
 
+  // Keyboard and screen-reader users: move into the drawer when it opens and
+  // back to the button that opened it when it closes.
+  useEffect(() => {
+    if (!sideOpen) return undefined;
+    const opener = document.activeElement;
+    document.querySelector("#side button")?.focus();
+    return () => opener?.focus?.({ preventScroll: true });
+  }, [sideOpen]);
+
   return (
     <>
       <IconSprite />
@@ -29,6 +39,7 @@ function DashboardLayout({ currentPage, sideOpen, setSideOpen, onNavigate, child
           <TopBar sideOpen={sideOpen} onOpenSide={() => setSideOpen(true)} onNavigate={onNavigate} />
           <main id="view">{children}</main>
         </div>
+        <BottomNav currentPage={currentPage} sideOpen={sideOpen} onOpenSide={() => setSideOpen(true)} onNavigate={onNavigate} />
       </div>
     </>
   );
