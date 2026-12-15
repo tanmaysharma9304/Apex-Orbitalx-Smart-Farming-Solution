@@ -10,8 +10,9 @@ Safety rules:
   - an existing file is NEVER overwritten: identical = skipped, different = the
     whole import is refused before any copy;
   - every copy is verified by SHA-256;
-  - only CSVs with a recognised header (bundle_data.SCHEMAS) and README files
-    are copied. Everything else is listed, not copied.
+  - only CSVs with a recognised header (bundle_data.SCHEMAS), crop reports from
+    the DES portal (des_report, saved as .xls) and README files are copied.
+    Everything else is listed, not copied.
 
 Exit codes: 0 done (or dry run OK), 1 refused or failed.
 """
@@ -31,6 +32,7 @@ import zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import bundle_data as bd  # noqa: E402
+import des_report  # noqa: E402
 
 DEFAULT_RAW = os.path.join(bd.ROOT, "data", "raw")
 MAX_TOTAL_BYTES = 200 * 1024 * 1024     # far above any expected bundle; stops ZIP bombs
@@ -89,6 +91,12 @@ def destination(name, data):
     base = name.rsplit("/", 1)[-1]
     if base.lower().endswith(".md"):
         return f"team-bundle/{base}"
+    if base.lower().endswith(".xls"):
+        try:
+            des_report.parse(data)
+        except (des_report.ReportError, UnicodeDecodeError):
+            return None
+        return f"crop-yield/{base}"
     if not base.lower().endswith(".csv"):
         return None
     header = next(csv.reader(io.StringIO(data.decode("utf-8-sig", errors="replace"))), [])

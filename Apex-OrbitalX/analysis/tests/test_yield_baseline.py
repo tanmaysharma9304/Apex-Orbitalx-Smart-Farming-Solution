@@ -125,7 +125,14 @@ class Production(Temp):
     def test_hectares_and_acres(self):
         e = yb.estimate("rice", " KHARIF ", 10, path=self.path)
         self.assertEqual([e[f"production_at_{k}_yield"] for k in ("mean", "median", "lowest_past", "highest_past")], [40, 30, 20, 70])
-        self.assertAlmostEqual(yb.estimate("Rice", "Kharif", 10, "acres", self.path)["production_at_mean_yield"], 16.1874256896)
+        self.assertAlmostEqual(yb.estimate("Rice", "Kharif", 10, "acres", self.path)["production_at_mean_yield"], 10 * 0.404685642 * 4, places=9)
+
+    def test_mean_median_and_range_production(self):
+        e = yb.estimate("Rice", "Kharif", 1, "acres", self.path)
+        s = e["yield_statistics"]
+        self.assertEqual(e["land_area_ha"], 0.404685642)
+        for out, stat in (("mean_yield", "mean"), ("median_yield", "median"), ("lowest_past_yield", "min"), ("highest_past_yield", "max")):
+            self.assertAlmostEqual(e[f"production_at_{out}"], 0.404685642 * s[stat], places=12)
 
     def test_bad_area(self):
         for bad in (0, -1, float("nan"), float("inf"), None, "5", True):
@@ -152,12 +159,12 @@ class Production(Temp):
 
 
 class NoMachineLearning(unittest.TestCase):
-    def test_imports_are_standard_library_or_yield_data(self):
+    def test_imports_are_standard_library_or_our_readers(self):
         with open(yb.__file__, encoding="utf-8") as fh:
             tree = ast.parse(fh.read())
         names = {a.name.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
         names |= {n.module.split(".")[0] for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)}
-        self.assertEqual(names - set(sys.stdlib_module_names), {"yield_data"})
+        self.assertEqual(names - set(sys.stdlib_module_names), {"des_report", "yield_data"})
 
 
 class CommandLine(Temp):
@@ -179,7 +186,7 @@ class CommandLine(Temp):
         self.assertEqual(run("--file", p, "--write", "--out", out)[0], 0)
         with open(os.path.join(out, "historical_yield_baseline.json"), encoding="utf-8") as fh:
             d = json.load(fh)
-        self.assertEqual((d["label"], d["source_sha256"], d["series"][0]["mean"]), (EXACT_LABEL, before, 3))
+        self.assertEqual((d["label"], d["sources"], d["series"][0]["mean"]), (EXACT_LABEL, [{"file": "crop.csv", "sha256": before}], 3))
         self.assertEqual(yd.sha256(p), before)
 
     def test_never_writes_into_raw(self):
@@ -194,7 +201,7 @@ class RealFile(unittest.TestCase):
     def test_matches_an_independent_calculation(self):
         with open(yb.DEFAULT_FILE, newline="", encoding="utf-8-sig") as fh:
             rows = list(csv.DictReader(fh))
-        got = {(r["crop"], r["season"]): r for r in yb.summary()}
+        got = {(r["crop"], r["season"]): r for r in yb.summary(yb.DEFAULT_FILE)}
         self.assertEqual(sum(r["n_years"] for r in got.values()), len(rows))      # every real row used once
         for key, r in got.items():
             mine = [x for x in rows if (x["crop"], x["season"]) == key]

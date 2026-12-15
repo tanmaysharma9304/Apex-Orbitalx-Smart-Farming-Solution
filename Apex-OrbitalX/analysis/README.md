@@ -20,6 +20,8 @@ Standard-library Python only; not imported by the app. Run from `Apex-OrbitalX/`
 | `bundle_data.py` | Read and check the bundle (crop, NDVI/EVI, NASA POWER, groundwater, canals) → `data/derived/team-bundle/` (stdlib) |
 | `tests/test_dataset_bundle.py` | Bundle tests: real headers and, when present, the real files (read-only). No training |
 | `yield_baseline.py [--crop --season --area --area-unit] [--write]` | Historical-average yields for Raichur **district** (plain arithmetic, **not ML**); production for a given land area. See `docs/YIELD_BASELINE.md` |
+| `des_report.py` | Reads crop reports from the DES portal: HTML tables saved as `.xls` (stdlib). Refuses real Excel files and unknown units |
+| `tests/test_des_report.py` | Report reader and Wheat Rabi tests (stdlib) |
 | `tests/test_yield_baseline.py` | Baseline tests (stdlib) |
 | `tests/test_analysis.py` | `python analysis/tests/test_analysis.py -v` |
 | `tests/test_yield_model.py` | Yield pipeline tests; synthetic fixtures in `tests/fixtures/yield/` and temp folders only |

@@ -279,8 +279,10 @@ Details: `YIELD_MODEL_REPORT.md` §5 and §8; team instructions: `YIELD_DATA_GUI
 
 - `analysis/yield_baseline.py`: mean, median, min, max, SD and number of years per crop and season, plus production for a given land area. Plain arithmetic, **not ML**. Details: `YIELD_BASELINE.md`.
 - Labelled "Raichur district historical proxy — not Sindhanur-specific". Cotton stays in bales; series with under 3 years give no estimate.
-- **Connected to the app (approved):** `GET /api/yield/baseline` (login required) and a Home panel. Crops: Rice (Paddy), Wheat, Sugarcane; only Rice Kharif has enough records. No database or login change.
+- **Connected to the app (approved):** `GET /api/yield/baseline` (login required) and a Home panel. Crops: Rice (Paddy), Wheat, Sugarcane; only series with at least 3 years are shown. No database or login change.
+- **Wheat Rabi added (2026-12-15)** from the team's `Wheat.xls` (8 years, 25–416 ha, mean 0.84 t/ha), with a small-crop warning. Rice results are unchanged; Sugarcane is still unavailable. New reader: `analysis/des_report.py`.
 - **Permission to reuse the government figures publicly has not been obtained** (`YIELD_BASELINE.md` §8).
+- **Panel improved (2026-12-15):** the "Indicative Production Estimate" is separate from the recorded past yields; converted land area and all years are shown; stricter area input. Calculation method unchanged.
 - Hindi and Kannada wording needs a native-speaker review.
 
 ## Exact next steps

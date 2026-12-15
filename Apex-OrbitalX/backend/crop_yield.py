@@ -42,16 +42,20 @@ CROPS = (
     ("sugarcane", "Sugarcane", "Sugarcane"),
 )
 YIELD_UNIT, PRODUCTION_UNIT = "tonnes/hectare", "tonnes"
-HECTARES_PER = {"hectares": 1.0, "acres": 0.40468564224}
+HECTARES_PER = {"hectares": 1.0, "acres": 0.404685642}     # same factor as analysis/yield_baseline.py
 MAX_AREA = 10_000
 MIN_YEARS_FOR_ESTIMATE = 3      # same limit as analysis/yield_baseline.py
 FEW_YEARS = 10
+SMALL_AREA_HA = 1000.0          # median district area of the crop; same limit as analysis/yield_baseline.py
 MAX_YIELD = 200.0               # t/ha; sugarcane is near 100. Catches unit mistakes only
 
 # Fixed sentences (no numbers inside), so the frontend can translate them.
 NOTE_RANGE = "The range shows what happened in past years. A future year can fall outside it."
 NOTE_FEW = "There are fewer than 10 years of records, so the average itself is uncertain."
-NOTE_FARM = "One farm can differ a lot from the district average. Water, soil, variety, pests and weather are not considered."
+NOTE_SMALL = ("Very little of this crop is grown in the district (usually less than 1,000 hectares), so a few farms can change "
+              "the average a lot. Use these figures with extra care.")
+NOTE_FARM = ("Your farm can give more or less than the district average because of irrigation, soil, variety, weather, pests "
+             "and farm management. This estimate does not include any of these.")
 NOTE_RICE = ("The source calls this crop Rice and does not say whether it means milled rice or paddy. Official figures are "
              "normally milled rice, which weighs less than harvested paddy. No conversion is applied.")
 
@@ -86,6 +90,7 @@ class SeasonBaseline(_Camel):
     observations: int               # valid historical years
     first_year: str                 # agricultural year, "2014-15"
     last_year: str
+    years: list[str]                # every year used, so gaps are visible
     years_without_data: list[str]   # listed, never filled in
     statistics: YieldStatistics | None      # None when there are too few years
     production: ProductionEstimate | None   # None when no area was given, or too few years
@@ -140,6 +145,12 @@ def _number(v) -> float:
     return float(v)
 
 
+def _area(v) -> float:
+    if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) or v <= 0:
+        raise YieldDataUnavailable("implausible crop area")
+    return float(v)
+
+
 def _years(v) -> list[str]:
     if not isinstance(v, list) or any(not isinstance(y, str) or not re.fullmatch(r"\d{4}-\d{2}", y) for y in v) \
             or v != sorted(set(v)):
@@ -164,10 +175,12 @@ def _season(s: dict, dataset_crop: str) -> SeasonBaseline | None:
     notes = [NOTE_RANGE] if statistics else []
     if n < FEW_YEARS:
         notes.append(NOTE_FEW)
+    if statistics and _area(s["median_area_ha"]) < SMALL_AREA_HA:
+        notes.append(NOTE_SMALL)
     notes.append(NOTE_FARM)
     if dataset_crop == "Rice":
         notes.append(NOTE_RICE)
-    return SeasonBaseline(season=str(s["season"]), observations=n, first_year=used[0], last_year=used[-1],
+    return SeasonBaseline(season=str(s["season"]), observations=n, first_year=used[0], last_year=used[-1], years=used,
                           years_without_data=_years(s["years_without_data"]), statistics=statistics,
                           production=None, notes=notes)
 

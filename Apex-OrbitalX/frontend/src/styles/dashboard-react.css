@@ -238,6 +238,23 @@ span.data-badge.experimental, .adv span.data-badge.experimental { color: #9a3412
 .yield-submit { align-self: end; }
 .yield-submit .btn { width: 100%; }
 .yield-submit .btn:disabled { opacity: .6; cursor: default; }
-.yield-stats, .yield-total { margin-top: 12px; }
-.yield-total h4 { margin: 0 0 8px; font-size: 14px; }
-.yield-notes { margin: 12px 0 0; padding-left: 18px; display: grid; gap: 4px; font-size: 13px; line-height: 1.45; }
+.yield-panel h4 { margin: 0 0 4px; font-size: 15px; }
+.yield-panel .result-card b { margin: 4px 0; line-height: 1.25; overflow-wrap: anywhere; }
+.yield-card-label { font-size: 13px; font-weight: 600; }
+.yield-unit { font-size: 13px; font-weight: 600; color: var(--muted); }
+/* The estimate for this land stands out from the recorded past yields below it */
+.yield-total { margin-top: 16px; padding: 14px; border-radius: 12px; border: 1px solid var(--info); background: var(--infobg); }
+.yield-total h4 { font-size: 17px; }
+.yield-total .muted { color: var(--ink); opacity: .85; }
+.yield-total .result-card.main { border: 2px solid var(--info); }
+.yield-total .result-card.main b { font-size: 26px; }
+.yield-total .yield-unit { color: var(--ink); }
+.yield-basis { margin: 0 0 8px; font-size: 13px; font-weight: 600; }
+.yield-land { margin: 0 0 12px; font-size: 14px; line-height: 1.5; }
+.yield-how { margin: 12px 0 0; font-size: 13px; line-height: 1.5; }
+.yield-stats { margin-top: 18px; }
+.yield-sub { margin: 0 0 8px; font-size: 13px; }
+.yield-years { margin: 8px 0 0; font-size: 12.5px; line-height: 1.6; }
+.yield-notes { margin-top: 16px; }
+.yield-notes ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 6px; font-size: 13px; line-height: 1.5; }
+.yield-none p { margin: 6px 0 0; line-height: 1.5; }

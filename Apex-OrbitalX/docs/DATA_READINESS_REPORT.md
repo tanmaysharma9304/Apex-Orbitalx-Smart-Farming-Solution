@@ -18,6 +18,8 @@ _2026-12-15. Scope: the team's dataset bundle plus the data already in `data/raw
 4. The bundle's NASA POWER file repeats data we already had.
 5. Soil classification is missing from the prepared folder.
 
+**Update, same day:** the team added `Wheat.xls` (Raichur district, Wheat, Rabi, 8 years). It is valid and is used for the historical average only. See §3.7.
+
 ## 2. Inventory
 
 ### 2.1 Archives
@@ -32,6 +34,7 @@ _2026-12-15. Scope: the team's dataset bundle plus the data already in `data/raw
 | File | Bytes | Rows | Columns | Dates | Place |
 |---|---|---|---|---|---|
 | `raichur_crop_production_long.csv` | 6,180 | 70 | state, district, taluk (blank), crop, season, agricultural_year, area_hectares, production_value, production_unit, reported_yield, yield_unit | 2014-15 to 2022-23 | Raichur **district** |
+| `Wheat.xls` (added later the same day) | 4,016 | 8 | State, District, Year, Area (Hectare), Production (Tonnes), Yield (Tonne/Hectare) | 2015-16 to 2022-23 | Raichur **district** |
 | `power_daily_clean.csv` | 360,748 | 5,844 | YEAR, DOY, T2M, T2MDEW, T2M_MAX, T2M_MIN, RH2M, WS2M, GWETTOP, GWETROOT, GWETPROF, PRECTOTCORR | 2010-01-01 to 2025-12-31 | One point, 15.77 N 76.77 E |
 | `Sindhanur_Monthly_NDVI_2015_2025(3).csv` | 5,700 | 132 | date, year, month, scenes, NDVI_mean, pixel_count | 2015-01 to 2025-12 | Sindhanur average |
 | `Sindhanur_Monthly_EVI_2015_2025(3).csv` | 5,707 | 132 | date, year, month, scenes, EVI_mean, pixel_count | 2015-01 to 2025-12 | Sindhanur average |
@@ -145,6 +148,38 @@ Prefer the monthly files with the pixel filter. Do not use the yearly means as y
 - **Never add the two lists:** they describe the same area and probably overlap.
 - **No time information:** neither says when or how much water flowed.
 
+### 3.7 Wheat, Rabi (`Wheat.xls`)
+
+**The file is not an Excel workbook.** It is one HTML table saved as `.xls`, so Excel libraries reject it. `analysis/des_report.py` reads it with Python's own HTML parser and refuses anything it does not recognise.
+
+| Check | Result |
+|---|---|
+| Source | Not named in the file. The table has the same structure and id (`apyreport`) as the DES crop portal's reports, so we infer DES. **Its values were not compared with the portal** |
+| Content | One table: Karnataka, Raichur, Wheat, Rabi. No other district, crop or season |
+| Level | **District.** No taluk column and no Sindhanur figures |
+| Years | 8, 2015-16 to 2022-23, no gap. 2014-15 is not in the file; why is not known |
+| Missing values, duplicates | None |
+| Units | Hectares, tonnes, tonnes/hectare, as stated in the headings |
+| Yield = production ÷ area | Agrees in all 8 years after rounding (largest difference 0.005 t/ha) |
+| Overlap with the team's crop CSV | None: that file has no wheat |
+
+| Year | Area (ha) | Production (t) | Yield (t/ha) |
+|---|---|---|---|
+| 2015-16 | 416 | 165 | 0.40 |
+| 2016-17 | 369 | 348 | 0.94 |
+| 2017-18 | 391 | 315 | 0.81 |
+| 2018-19 | **25** | 24 | 0.96 |
+| 2019-20 | 132 | 126 | 0.95 |
+| 2020-21 | 139 | 87 | 0.63 |
+| 2021-22 | 88 | 114 | 1.30 |
+| 2022-23 | 172 | 123 | 0.72 |
+
+**Statistics (t/ha):** mean 0.84, median 0.87, minimum 0.40, maximum 1.30, sample standard deviation 0.27, n = 8.
+
+- **⚠️ Very small crop:** 25 to 416 ha in the whole district (median 156 ha). A few farms, or a few crop-cutting experiments, can move a year's yield a lot. The app shows a warning for this.
+- **Every year counts equally,** as for the other crops. 2018-19 therefore weighs as much from 25 ha as 2015-16 does from 416 ha. Weighted by area, the mean would be 0.75 t/ha.
+- **Use:** enough for the historical average (at least 3 years needed). **Not enough for a model** (20 years needed).
+
 ## 4. Time and place alignment
 
 | Dataset | Place | Years | Kharif seasons shared with the 9 crop years |
@@ -166,6 +201,7 @@ Prefer the monthly files with the pixel filter. Do not use the yearly means as y
 | Dataset | Class | Reason |
 |---|---|---|
 | Crop production: rice Kharif | **1. Training target** (Raichur district only) | Good label, but 9 years. **Not trainable yet** |
+| Crop production: wheat Rabi (`Wheat.xls`) | 1. Target, weak | 8 years and very small areas. Historical average only |
 | Crop production: maize, groundnut | 1. Target, weak | 9 years and very small areas |
 | Crop production: cotton | **4. Currently unusable** | Bales; no documented weight per bale in the data |
 | Crop production: ragi, other pulses, single-year series | **4. Unsuitable** | 1–5 years, or a few hectares |
@@ -226,6 +262,7 @@ Prefer the monthly files with the pixel filter. Do not use the yearly means as y
 
 ## 8. Safe integration
 
+- `Wheat.xls` was copied byte-identical to `data/raw/crop-yield/` with `import_bundle.py`. The original is unchanged.
 - The 12 prepared files are in `data/raw/crop-yield/` and `data/raw/team-bundle/{satellite,nasa-power,groundwater,canals}/`, byte-identical, with checksums in `IMPORT_*.json` and notes in `SOURCES.md`.
 - Nothing in `Apex_app/data/` or `data.zip` was moved, renamed or changed.
 - Checks and cleaned tables go only to `data/derived/`.
@@ -242,11 +279,12 @@ Prefer the monthly files with the pixel filter. Do not use the yearly means as y
 7. **Run `validate_yield_data.py`.** Train only the series it marks ready, starting with rice Kharif and 1 or 2 weather features, and only after approval.
 8. **Extend NDVI back to 2000** with MODIS once the yield record is in place.
 
-Until then, the app can show rainfall, the provisional drought index and NDVI as indicators. It must not show yield predictions.
+Until then, the app can show rainfall, the provisional drought index and NDVI as indicators. It also shows past district averages for Rice Kharif and Wheat Rabi, labelled as historical. It must not show yield predictions.
 
 ## 10. How this was checked
 
 - `analysis/bundle_data.py`: headers, dates, ranges, duplicates, pixel counts.
 - `analysis/validate_yield_data.py`: crop units, yields, outliers and readiness.
 - One-off read-only comparisons: prepared files against `data.zip`, POWER against IMD and the earlier POWER file, NDVI against EVI, and stations against their own history.
+- `analysis/des_report.py` and `analysis/tests/test_des_report.py`: the Wheat report, its units, years, yields and statistics.
 - `analysis/tests/test_dataset_bundle.py`: automatic tests, including the real files.

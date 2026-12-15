@@ -34,17 +34,20 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import des_report  # noqa: E402
 import yield_data as yd  # noqa: E402
 
 ROOT = os.path.dirname(HERE)
 DEFAULT_FILE = os.path.join(ROOT, "data", "raw", "crop-yield", "raichur_crop_production_long.csv")
+WHEAT_FILE = os.path.join(ROOT, "data", "raw", "crop-yield", "Wheat.xls")       # portal report: an HTML table named .xls
+DEFAULT_FILES = (DEFAULT_FILE, WHEAT_FILE)
 DEFAULT_OUT = os.path.join(ROOT, "data", "derived", "yield", "baseline")
 
 LABEL = "Raichur district historical proxy — not Sindhanur-specific"
 METHOD = ("Historical average (arithmetic mean of past district yields). Not a machine-learning prediction "
           "and not a forecast. No adjustment for weather, soil, irrigation, variety or trend.")
 UNITS = {"tonnes": "tonnes/hectare", "bales": "bales/hectare"}
-HECTARES_PER = {"hectares": 1.0, "acres": 0.40468564224}      # international acre, exact
+HECTARES_PER = {"hectares": 1.0, "acres": 0.404685642}        # same factor as backend/crop_yield.py
 
 # Judgement limits, not statistics: below them the numbers describe too little to lean on.
 MIN_YEARS_FOR_ESTIMATE = 3      # one or two years show no usable spread
@@ -81,23 +84,42 @@ def _check(r):
     return y, None
 
 
-def load(path=DEFAULT_FILE):
-    """Read the prepared file (read-only) -> {(crop, season): series}."""
+def _rows(path):
+    """[(place in the file, row)] of one prepared CSV or one portal report (.xls)."""
+    name = os.path.basename(path)
+    if name.lower().endswith(".xls"):
+        try:
+            return [(f"{name}, entry {i}", r) for i, r in enumerate(des_report.read(path), start=1)]
+        except (des_report.ReportError, UnicodeDecodeError) as e:
+            raise BaselineError(f"{name}: {e}") from e
     with open(path, newline="", encoding="utf-8-sig") as fh:
         reader = csv.DictReader(fh)
         if yd.detect_layout(reader.fieldnames or []) != "PREPARED":
-            raise BaselineError("not the prepared crop file: unexpected columns")
-        rows = list(reader)
+            raise BaselineError(f"{name}: not the prepared crop file: unexpected columns")
+        return [(f"{name}, line {i}", r) for i, r in enumerate(reader, start=2)]
+
+
+def _paths(path):
+    """None -> the default files that exist. One path or several are taken as given."""
+    if path is None:
+        return [p for p in DEFAULT_FILES if os.path.exists(p)] or [DEFAULT_FILE]
+    return [path] if isinstance(path, (str, os.PathLike)) else list(path)
+
+
+def load(path=None):
+    """Read the crop files (read-only) -> {(crop, season): series}. The same crop, season
+    and year in two files counts once if identical, and is excluded if it conflicts."""
+    rows = [x for p in _paths(path) for x in _rows(p)]
     groups, labels, span = {}, {}, set()
-    for line, r in enumerate(rows, start=2):
+    for line, r in rows:
         r = {k: (v or "").strip() for k, v in r.items() if k}
         if yd.norm(r["state"]) != yd.STATE or yd.norm(r["district"]) != yd.DISTRICT or r["taluk"]:
             continue        # only Raichur district totals
         year, unit = yd._year(r["agricultural_year"]), r["production_unit"].lower()
         if not r["crop"] or not r["season"] or year is None:
-            raise BaselineError(f"line {line}: crop, season or agricultural year is missing or unreadable")
+            raise BaselineError(f"{line}: crop, season or agricultural year is missing or unreadable")
         if unit not in UNITS or yd.PREPARED_UNITS[unit] != r["yield_unit"].lower():
-            raise BaselineError(f"line {line}: production unit '{unit}' and yield unit '{r['yield_unit']}' are missing, "
+            raise BaselineError(f"{line}: production unit '{unit}' and yield unit '{r['yield_unit']}' are missing, "
                                 "unknown or do not belong together")
         key = (yd.norm(r["crop"]), yd.norm(r["season"]))
         labels.setdefault(key, (r["crop"], r["season"]))
@@ -183,7 +205,7 @@ def uncertainty(r):
     return notes
 
 
-def summary(path=DEFAULT_FILE):
+def summary(path=None):
     return [describe(s) for s in load(path).values()]
 
 
@@ -197,7 +219,7 @@ def to_hectares(area, unit):
     return area * HECTARES_PER[unit]
 
 
-def estimate(crop, season, area, area_unit="hectares", path=DEFAULT_FILE):
+def estimate(crop, season, area, area_unit="hectares", path=None):
     """Land area x historical yields. Raises BaselineError instead of guessing."""
     hectares = to_hectares(area, area_unit)
     if yd.norm(crop) == "paddy":
@@ -223,7 +245,7 @@ def estimate(crop, season, area, area_unit="hectares", path=DEFAULT_FILE):
 
 # ---------------------------------------------------------------- output
 
-def write(reports, source, out=DEFAULT_OUT):
+def write(reports, source=None, out=DEFAULT_OUT):
     """Save derived tables. Refuses the raw folder."""
     raw = os.path.normcase(os.path.realpath(os.path.join(ROOT, "data", "raw")))
     target = os.path.normcase(os.path.realpath(out))
@@ -231,8 +253,9 @@ def write(reports, source, out=DEFAULT_OUT):
         raise BaselineError("derived results must not be written into data/raw")
     os.makedirs(out, exist_ok=True)
     with open(os.path.join(out, "historical_yield_baseline.json"), "w", encoding="utf-8") as fh:
-        json.dump({"label": LABEL, "method": METHOD, "source_file": os.path.basename(source),
-                   "source_sha256": yd.sha256(source), "series": reports}, fh, indent=1, ensure_ascii=False)
+        json.dump({"label": LABEL, "method": METHOD,
+                   "sources": [{"file": os.path.basename(p), "sha256": yd.sha256(p)} for p in _paths(source)],
+                   "series": reports}, fh, indent=1, ensure_ascii=False)
     cols = ("crop", "season", "yield_unit", "n_years", "mean", "median", "min", "max", "std_dev", "median_area_ha")
     with open(os.path.join(out, "historical_yield_baseline.csv"), "w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh)
@@ -248,7 +271,7 @@ def main(argv=None):
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description="Historical-average yield baseline for Raichur district (not ML).")
-    ap.add_argument("--file", default=DEFAULT_FILE)
+    ap.add_argument("--file", action="append", help="crop file; repeat for several (default: the known files in data/raw/crop-yield)")
     ap.add_argument("--crop")
     ap.add_argument("--season")
     ap.add_argument("--area", type=float, help="land area")
@@ -259,7 +282,7 @@ def main(argv=None):
     wants_estimate = any(x is not None for x in (a.crop, a.season, a.area))
     if wants_estimate and any(x is None for x in (a.crop, a.season, a.area)):
         ap.error("an estimate needs --crop, --season and --area together")
-    if yd.is_synthetic_name(a.file):
+    if any(yd.is_synthetic_name(p) for p in a.file or ()):
         print("REFUSED: synthetic or test file. The baseline uses real observations only.")
         return 4
     try:
