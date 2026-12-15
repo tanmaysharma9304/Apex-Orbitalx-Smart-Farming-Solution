@@ -364,3 +364,36 @@ span.data-badge.area { color: #854d0e; background: #fef3c7; border-color: #e5c66
 .months li.usual { color: #fff; font-weight: 700; background: #15803d; border-color: #15803d; }
 .months li[aria-current="date"] { outline: 3px solid var(--blue); outline-offset: 1px; }
 @media (max-width: 900px) { .months { grid-template-columns: repeat(6, 1fr); } }
+
+/* ---------- Choose Crop, After Harvest, Sell ---------- */
+.crop-compare { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
+.crop-compare li { display: flex; flex-direction: column; padding: 14px; }
+.crop-compare li.mine { border: 2px solid var(--blue); padding: 13px; }
+.crop-compare h4 { margin: 0 0 4px; font-size: 18px; }
+.crop-compare .small-note { margin-bottom: 12px; }
+.crop-compare .btn { margin-top: auto; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.records-hint { margin-top: 12px; }
+.stock-facts { margin-bottom: 14px; }
+.stock-facts .facts + .stage-text { margin-top: 10px; }
+
+/* ---------- Home banner slideshow ---------- */
+.home .hero { min-height: clamp(280px, 26vw, 420px); display: flex; align-items: center; }
+.home .hero .txt { padding-bottom: 56px; }
+.hero-slide { opacity: 0; transition: opacity 1s ease; }
+.hero-slide.on { opacity: 1; }
+.hero-slide.farmer { object-position: 85% 24%; }
+.home .heroov { background: linear-gradient(90deg, rgba(5, 33, 45, .88), rgba(5, 33, 45, .62) 45%, rgba(5, 33, 45, .05) 75%); }
+.hero-slide.satellite { object-position: 65% 25%; }
+.hero-controls { position: absolute; z-index: 2; right: 12px; bottom: 8px; display: flex; }
+.hero-controls button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: #fff; cursor: pointer; }
+.hero-controls button:focus-visible { outline: 3px solid #fff; outline-offset: -4px; border-radius: 10px; }
+.hero-controls svg { width: 28px; height: 28px; padding: 6px; border-radius: 50%; background: rgba(5, 33, 45, .7); fill: currentColor; }
+.hero-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #fff; background: rgba(5, 33, 45, .6); }
+.hero-controls [aria-current] .hero-dot { background: #fff; }
+.hero-note { position: absolute; z-index: 2; top: 10px; right: 12px; padding: 3px 8px; border-radius: 6px; font-size: 12px; background: rgba(5, 33, 45, .75); }
+@media (max-width: 640px) {
+  /* Picture on top, words below, so the text does not cover the farmer's face. */
+  .home .hero { min-height: 390px; align-items: flex-end; }
+  .home .heroov { background: linear-gradient(180deg, rgba(5, 33, 45, 0) 30%, rgba(5, 33, 45, .85) 55%, rgba(5, 33, 45, .92)); }
+  .home .hero .txt { padding-bottom: 50px; }
+}

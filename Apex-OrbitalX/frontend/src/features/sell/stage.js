@@ -4,12 +4,11 @@ export default {
   id: "sell",
   label: "Sell",
   icon: "coins",
-  about: "Work out your costs and prepare to sell.",
+  about: "Know your costs, prepare to sell and record your sales.",
   // Pages that already work: a page id, or { page, label } for one part of a page.
   uses: ["profit", "schemes"],
   planned: [
     "Real market prices from Agmarknet, not example prices.",
-    "A record of what you sold and at what price.",
   ],
   load: () => import("./Page.jsx"),
 };

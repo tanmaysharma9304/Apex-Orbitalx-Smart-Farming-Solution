@@ -11,6 +11,10 @@ export const OFFICIAL_SOURCE = {
 // crop id -> topic -> [text, page]
 export const OFFICIAL_NOTES = {
   Paddy: {
+    choose: [
+      ["Usual crop orders under canals: paddy then paddy, paddy then Bengal gram, or paddy then groundnut.", 28],
+      ["The plan lists Kharif paddy only as an irrigated crop, not a rain-fed one.", 7],
+    ],
     land: [
       ["In canal-irrigated areas, crops are grown in all seasons and on all types of soil.", 28],
       ["Usual crop orders under canals: paddy then paddy, paddy then Bengal gram, or paddy then groundnut.", 28],

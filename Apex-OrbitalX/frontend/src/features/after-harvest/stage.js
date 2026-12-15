@@ -8,8 +8,7 @@ export default {
   // Pages that already work: a page id, or { page, label } for one part of a page.
   uses: ["weather"],
   planned: [
-    "Checklists for drying, cleaning, grading and storage.",
-    "A record of how much you harvested and stored.",
+    "How dry your crop should be before you store it, once we have a checked official guide.",
   ],
   load: () => import("./Page.jsx"),
 };

@@ -1,4 +1,4 @@
-// Checks the stages from Prepare Land to Plan Harvest.
+// Checks the panels of all eight stages.
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import test from "node:test";
@@ -7,14 +7,18 @@ import { SOWING_CALENDAR } from "../src/data/cropCalendar.js";
 import { STAGE_END_DAYS } from "../src/data/growthStages.js";
 import { HANDBOOK } from "../src/data/handbook.js";
 import { OFFICIAL_NOTES, officialNotes } from "../src/data/officialNotes.js";
+import { storageChecklist } from "../src/features/after-harvest/storage.js";
+import { cropQuestions } from "../src/features/choose-crop/questions.js";
 import { SIGNS, makeEntry } from "../src/features/monitor/notes.js";
 import { METHODS, cropDays, harvestChecklist, harvestWindow, planError } from "../src/features/plan-harvest/harvest.js";
+import { sellingChecklist } from "../src/features/sell/selling.js";
 import { KINDS, latestByKind, makeRecord } from "../src/features/water-nutrients/records.js";
 import { buildChecklist } from "../src/features/prepare-land/checklist.js";
 import { TRANSLATIONS } from "../src/i18n/translations.js";
 import { RESOURCE_FIELDS } from "../src/lib/farmResources.js";
 import { entriesOf } from "../src/lib/log.js";
 import { SOWING_METHODS, daysSince, parseSowing, sowingDateOf } from "../src/lib/sowing.js";
+import { PLACES, makeHarvest, makeSale, saleValue, stockOf, unitsOf } from "../src/lib/stock.js";
 
 const NOW = new Date(2026, 11, 15, 10, 0).getTime();
 const optionsOf = (id) => RESOURCE_FIELDS.find((f) => f.id === id).options.map(([value]) => value);
@@ -119,20 +123,54 @@ test("water and fertilizer records are checked and kept as written", () => {
   assert.equal(latest.water, undefined);
 });
 
+test("harvest and sales records need real numbers and keep the farmer's values", () => {
+  const harvest = (over) => makeHarvest("Paddy", { date: "2026-12-10", amount: "40.5", place: "home", ...over }, NOW);
+  assert.deepEqual(harvest({}).entry, { id: NOW, crop: "Paddy", date: "2026-12-10", amount: 40.5, place: "home" });
+  assert.ok(!("place" in harvest({ place: "moon" }).entry));
+  for (const amount of ["", " ", "0", "-1", "x", "0.001", "1000001"]) assert.deepEqual(Object.keys(harvest({ amount }).errors), ["amount"], amount);
+  assert.deepEqual(Object.keys(harvest({ date: "2026-12-16", amount: "" }).errors), ["date", "amount"]);
+  const sale = (over) => makeSale("Paddy", { date: "2026-12-12", amount: "10", price: "2000.5", buyer: "  A  ", ...over }, NOW);
+  assert.deepEqual(sale({}).entry, { id: NOW, crop: "Paddy", date: "2026-12-12", amount: 10, price: 2000.5, buyer: "A" });
+  assert.equal(saleValue(sale({}).entry), 20005);
+  assert.ok(!("buyer" in sale({ buyer: " " }).entry));
+  assert.deepEqual(Object.keys(sale({ date: "", amount: "", price: "" }).errors), ["date", "amount", "price"]);
+});
+
+test("stock totals are plain sums and never invent a harvest", () => {
+  assert.deepEqual(stockOf([], []), { harvested: null, sold: 0, left: null, money: 0, averagePrice: null });
+  const sales = [{ amount: 0.1, price: 1000 }, { amount: 0.2, price: 2500 }];
+  assert.deepEqual(stockOf([{ amount: 0.3 }], sales), { harvested: 0.3, sold: 0.3, left: 0, money: 600, averagePrice: 2000 });
+  assert.equal(stockOf([], sales).left, null);
+  assert.equal(stockOf([{ amount: 0.1 }], sales).left, -0.2);
+});
+
+test("the last three stages rank no crop and state no market price", () => {
+  for (const name of ["choose-crop", "after-harvest", "sell"]) {
+    const dir = new URL(`../src/features/${name}/`, import.meta.url);
+    const text = readdirSync(dir).map((f) => readFileSync(new URL(f, dir), "utf8")).join("\n");
+    assert.doesNotMatch(text, /₹\s?\d|\d+\s?%|\bMSP\b/, name);
+  }
+  const ids = (resources) => cropQuestions("Paddy", resources).map((i) => i.id);
+  assert.ok(ids({ water: "rain" }).includes("water-rain"));
+  assert.ok(ids(null).includes("water") && ids({ water: "other" }).includes("water"));
+});
+
 test("all text on these pages has Hindi and Kannada", () => {
   const keys = new Set(allChecklistItems());
   SIGNS.forEach(([, label]) => keys.add(label));
   Object.values(SOWING_METHODS).flat().forEach(([, label]) => keys.add(label));
   Object.values(OFFICIAL_NOTES).flatMap((topics) => Object.values(topics).flat()).forEach(([text]) => keys.add(text));
-  [...KINDS, ...METHODS].forEach(([, label]) => keys.add(label));
+  [...KINDS, ...METHODS, ...PLACES].forEach(([, label]) => keys.add(label));
+  JOURNEY_CROPS.map(unitsOf).flatMap((u) => Object.values(u)).forEach((k) => keys.add(k));
+  for (const result of [makeHarvest("Paddy", {}, NOW), makeSale("Paddy", { date: "2026-12-16" }, NOW)]) Object.values(result.errors).forEach((k) => keys.add(k));
   ["Choose what you gave.", "That date is too far ahead. Check the year.", "That date is too old. Check the year.",
     "The harvest date must be after the sowing date."].forEach((k) => keys.add(k));
   ["Sowing date", "Days since sowing", "Expected harvest", "Saved.", "Record deleted.", "Enter a valid date.", "The date cannot be in the future.",
     "The sowing date cannot be in the future.", "That date is more than a year past harvest. Check the year.", "Tick what you saw or write a note."].forEach((k) => keys.add(k));
   const src = new URL("../src/", import.meta.url);
-  const files = ["prepare-land", "sow", "monitor", "water-nutrients", "plan-harvest"].flatMap((f) => readdirSync(new URL(`features/${f}/`, src)).map((n) => `features/${f}/${n}`));
-  for (const f of [...files, "OfficialNotes", "NeedsCrop", "RainAhead", "Checklist", "LogList"].map((f) => (f.includes("/") ? f : `components/lifecycle/${f}.jsx`))) {
-    for (const m of readFileSync(new URL(f, src), "utf8").matchAll(/\bt\("([^"]+)"/g)) keys.add(m[1]);
+  const files = ["choose-crop", "after-harvest", "sell", "prepare-land", "sow", "monitor", "water-nutrients", "plan-harvest"].flatMap((f) => readdirSync(new URL(`features/${f}/`, src)).map((n) => `features/${f}/${n}`));
+  for (const f of [...files, "OfficialNotes", "NeedsCrop", "RainAhead", "Checklist", "LogList", "Records", "StockFacts"].map((f) => (f.includes("/") ? f : `components/lifecycle/${f}.jsx`))) {
+    for (const m of readFileSync(new URL(f, src), "utf8").matchAll(/\bt\("([^"]+)"|label: "([^"]+)"|^\s*(?:money && )?(?:[^\n[]*&& )?\["([A-Z][^"]+)", /gm)) keys.add(m[1] || m[2] || m[3]);
   }
   for (const lang of ["hi", "kn"]) assert.deepEqual([...keys].filter((k) => !(k in TRANSLATIONS[lang])), [], lang);
 });
@@ -144,6 +182,10 @@ function allChecklistItems() {
       for (const item of buildChecklist({ crop, resources: { [id]: value }, hasSoilTest })) out.add(item.text);
       for (const item of harvestChecklist(crop, { [id]: value })) out.add(item.text);
     }
+  }
+  for (const crop of JOURNEY_CROPS) {
+    for (const water of [undefined, ...optionsOf("water")]) for (const item of cropQuestions(crop, { water })) out.add(item.text);
+    for (const item of [...storageChecklist(crop), ...sellingChecklist(crop)]) out.add(item.text);
   }
   return [...out];
 }

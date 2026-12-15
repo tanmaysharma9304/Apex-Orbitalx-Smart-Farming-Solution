@@ -4,11 +4,10 @@ export default {
   id: "choose-crop",
   label: "Choose Crop",
   icon: "leaf",
-  about: "Look at the crops grown here before you decide what to sow.",
+  about: "Compare the crops before you decide what to sow.",
   // Pages that already work: a page id, or { page, label } for one part of a page.
-  uses: ["crops", "handbook", "weather"],
+  uses: ["crops", { page: "home", label: "Historical yield (district average)" }, "profit", "handbook"],
   planned: [
-    "Compare Paddy, Wheat and Sugarcane side by side, without ranking them.",
     "Crop suitability for your own field, once it can be checked against real field data.",
   ],
   load: () => import("./Page.jsx"),
