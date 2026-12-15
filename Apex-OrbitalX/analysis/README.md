@@ -22,6 +22,14 @@ Standard-library Python only; not imported by the app. Run from `Apex-OrbitalX/`
 | `yield_baseline.py [--crop --season --area --area-unit] [--write]` | Historical-average yields for Raichur **district** (plain arithmetic, **not ML**); production for a given land area. See `docs/YIELD_BASELINE.md` |
 | `des_report.py` | Reads crop reports from the DES portal: HTML tables saved as `.xls` (stdlib). Refuses real Excel files and unknown units |
 | `tests/test_des_report.py` | Report reader and Wheat Rabi tests (stdlib) |
+| `phase4_audit.py [--write]` | Phase 4 feasibility audit and EDA for Paddy, Wheat and Sugarcane (stdlib; **fits no model**). See `docs/PHASE4_FEASIBILITY_REPORT.md` |
+| `tests/test_phase4_audit.py` | Audit tests (stdlib) |
+| `neighbour_audit.py [--write]` | Quality of crop yields in the districts around Raichur (stdlib; **fits no model**; not used by the app or the trainer) |
+| `tests/test_neighbour_audit.py` | Neighbouring-district tests (stdlib) |
+| `district_weather.py download\|build\|check` | IMD rainfall and temperature for Raichur and the neighbouring paddy districts (stdlib; reads no yields; not used by the app or the trainer) |
+| `tests/test_district_weather.py` | District weather tests (stdlib) |
+| `reservoir_audit.py [--write]` | Quality of daily canal withdrawals at Tungabhadra Dam (stdlib; reads no yields; not used by the app or the trainer) |
+| `tests/test_reservoir_audit.py` | Canal data tests (stdlib) |
 | `tests/test_yield_baseline.py` | Baseline tests (stdlib) |
 | `tests/test_analysis.py` | `python analysis/tests/test_analysis.py -v` |
 | `tests/test_yield_model.py` | Yield pipeline tests; synthetic fixtures in `tests/fixtures/yield/` and temp folders only |
