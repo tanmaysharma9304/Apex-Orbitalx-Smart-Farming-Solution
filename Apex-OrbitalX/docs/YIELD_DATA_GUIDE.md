@@ -1,6 +1,6 @@
 # Crop-yield data: how to place, validate and train
 
-For the data collection team. Read this before adding any file. Last updated 2026-12-14.
+For the data collection team. Read this before adding any file. Last updated 2026-12-15.
 
 ## 1. What we need
 
@@ -13,7 +13,8 @@ These are **district** figures. They do not describe Sindhanur Taluk, and the pi
 
 | Source | What to download | Licence / terms |
 |---|---|---|
-| **data.gov.in** (DES) "District-wise, season-wise crop production statistics from 1997" | The full CSV, or the Karnataka subset. Columns: `State_Name, District_Name, Crop_Year, Season, Crop, Area, Production` (± `Yield`) | Government Open Data License – India (attribution). Login or API key needed: use your own account. |
+| **data.gov.in** (DES) "District-wise, season-wise crop production statistics from 1997" | The full CSV, or the Karnataka subset. Columns: `State_Name, District_Name, Crop_Year, Season, Crop, Area, Production` (± `Yield`) | Government Open Data License – India (attribution). The page links directly to `https://aps.dac.gov.in/APY/apy.csv` (about 15 MB) and marks it neither restricted nor registered-only, so a login is probably not needed. That server timed out from our network: try another one. |
+| **DES portal** [crops-apy-report-web](https://data.desagri.gov.in/website/crops-apy-report-web) | Karnataka → Raichur, 1997-98 to 2022-23. **All 26 years exist** for the main crops (see `YIELD_MODEL_REPORT.md` §2.1). Prepare it as one row per crop × season × year, in the layout of §2.1 below | Free to reproduce, but the [website policy](https://desagri.gov.in/website-policies/) asks for **permission by email first**, and for the source to be acknowledged. Keep the reply and note it in `SOURCES.md` |
 | **ICRISAT District Level Data** (data.icrisat.org/dld) | Karnataka **apportioned** crop area and production, plus the crop-wise **irrigated area** table if offered | Read and accept ICRISAT's terms yourself; record them in `SOURCES.md` (§2) |
 
 Also useful, if available:
@@ -41,6 +42,32 @@ Rules:
    - Test fixtures live only in `analysis/tests/fixtures/`.
 4. Other formats (Excel, PDF) are listed but not read. Export to CSV only if the source has no CSV, and note that in `SOURCES.md`.
 
+### 2.1 The team's prepared layout
+
+`raichur_crop_production_long.csv` is accepted as it is. Keep exactly these columns for future years:
+
+```
+state,district,taluk,crop,season,agricultural_year,area_hectares,production_value,production_unit,reported_yield,yield_unit
+Karnataka,Raichur,,<crop>,<season>,2014 - 2015,<ha>,<value>,tonnes,<t/ha>,tonnes_per_hectare
+```
+
+- Leave `taluk` blank for district figures.
+- `2014 - 2015` becomes crop year 2014. A range that is not two consecutive years is refused.
+- The unit must be stated: `tonnes` + `tonnes_per_hectare`, or `bales` + `bales_per_hectare`. Bales are kept as bales and excluded from training, never converted.
+- The file may overlap with a data.gov.in file. Equal years count once; years that disagree are excluded and listed.
+
+### 2.2 Importing a new bundle (folder or ZIP)
+
+```
+backend\.venv\Scripts\python.exe analysis\import_bundle.py <folder-or-zip>            (dry run)
+backend\.venv\Scripts\python.exe analysis\import_bundle.py <folder-or-zip> --apply
+backend\.venv\Scripts\python.exe analysis\bundle_data.py                              (checks every file)
+```
+
+- An empty or damaged ZIP is refused before extraction.
+- Nothing is ever overwritten: if a file with the same name and different content exists, the whole import stops.
+- Every copy is verified by SHA-256 and recorded in `data/raw/team-bundle/IMPORT_<time>.json`.
+
 ## 3. Validate (no extra packages needed; does not modify anything)
 
 From the `Apex-OrbitalX` folder:
@@ -65,11 +92,11 @@ What it checks:
 
 | Check | What happens |
 |---|---|
-| Layout | Recognised: DES/data.gov.in, ICRISAT DLD. Anything else: "UNRECOGNISED", skipped. |
+| Layout | Recognised: DES/data.gov.in, ICRISAT DLD, the team's prepared layout (§2.1). Anything else: "UNRECOGNISED", skipped. |
 | Geography | Keeps Karnataka / Raichur rows. Reports name variants, other states and districts, Koppal (split from Raichur in 1997; excluded), and taluk columns (taluk rows kept separate). |
 | Missing values | Counted per column. A year with missing area or production is excluded and listed. |
 | Duplicates | Exact duplicates are kept once. ICRISAT tables for the same crop and year are merged. **Conflicting** values exclude that year. |
-| Units | Yield = production ÷ area (kg/ha). A reported yield must match in kg/ha or t/ha within 5 %. Yields outside 10–20,000 kg/ha or areas over 2 million ha are flagged as unit errors. **Cotton, coconut, jute and mesta are blocked**, because DES reports them in bales or nuts: confirm the units first. |
+| Units | Yield = production ÷ area (kg/ha). A reported yield must match in kg/ha or t/ha within 5 %. Yields outside 10–20,000 kg/ha or areas over 2 million ha are flagged as unit errors. **Cotton, coconut, jute and mesta are blocked**, because DES reports them in bales or nuts. Cotton is confirmed: bales and bales/hectare. |
 | Boundary | DES years ≤ 1997 are warned about (Koppal split). |
 | Outliers | Robust z-score > 4 on yield level and on year-to-year change: **reported, not removed**, because a drought year is real. |
 | Gaps | Missing years inside each series are listed. |

@@ -9,7 +9,7 @@ _Last updated: 2026-12-14. Read `PHASE2_PROGRESS.md` first: its ground rules sti
 | 1. Weather API migration (Open-Meteo behind FastAPI) | ✅ Done, approved by owner |
 | 2. Agricultural dataset inspection | 🟡 Rainfall/weather/soil inspected (`DATASET_INSPECTION.md`); yield and NDVI need owner action; SPI not yet validated |
 | 3. ML feasibility and architecture | ✅ Approved by owner. Follow-up done: rainfall series chosen, quality-gated SPI (provisional), IMD temperature, suitability engine (table empty) |
-| 4. Model development | 🟡 Provisional SPI implemented (PROVISIONAL/EXPERIMENTAL). Yield model: pipeline ready and tested, **not trained: 0 real yield records** (`YIELD_MODEL_REPORT.md`) |
+| 4. Model development | 🟡 Provisional SPI implemented (PROVISIONAL/EXPERIMENTAL). Yield model: pipeline ready and tested, **not trained: real data covers 9 years, 20 needed** (`YIELD_MODEL_REPORT.md`) |
 | 5. Frontend integration | 🟡 Provisional SPI shown on a separate dashboard page, labelled PROVISIONAL / EXPERIMENTAL; not validated, no alerts. Awaiting owner review |
 
 ## Step 1: Weather API migration ✅
@@ -211,7 +211,7 @@ Details: `DATASET_INSPECTION.md` §7.
 
 Details: `YIELD_MODEL_REPORT.md`.
 - **Audit:** 0 Raichur yield records.
-  - data.gov.in DES download needs a login or API key (GODL-India licence).
+  - data.gov.in DES download needs a login or API key (GODL-India licence). _(Corrected 2026-12-15: probably no login; see below.)_
   - ICRISAT DLD and the APY portal time out.
   - The 2011 contingency plan has a single 2005–08 average per crop.
 - **New:** `analysis/train_yield_model.py`. Audit → quality gate (≥ 20 usable years, verified units, flagged years excluded) → rolling-origin trend / mean baselines, Ridge, RF and XGBoost → MAE, RMSE, R². Saves pipeline + trend + metadata only if it beats the trend baseline.
@@ -255,11 +255,39 @@ Details: `YIELD_MODEL_REPORT.md` §5 and §8; team instructions: `YIELD_DATA_GUI
 
 **Start training when data arrives:** see `YIELD_DATA_GUIDE.md` §3–4.
 
+## Team dataset bundle imported (2026-12-15) — still NOT TRAINED
+
+- **`.gitignore`:** now also ignores the root `/data/` folder and archives (`*.zip`, `*.7z`, `*.rar`, `*.tar`, `*.tar.gz`, `*.tgz`). No tracked file is affected.
+- **Copied** 11 CSVs and 1 README, byte-identical, into `data/raw/crop-yield/` and `data/raw/team-bundle/`. The team's originals are unchanged.
+- **Downloaded ZIP** `Apex_OrbitalX_ML_Data_Preparation.zip` is empty (22 bytes) and was refused. The prepared files came from the team's `data/data/` folder.
+- **New:** `analysis/import_bundle.py` (safe import), `analysis/bundle_data.py` (readers and checks), `analysis/tests/test_dataset_bundle.py`.
+- **Changed:** `analysis/yield_data.py` reads the prepared crop layout, obeys its units and refuses non-consecutive year ranges.
+- **Validation:** 11/11 files recognised, no errors. Points to remember:
+  - Monthly NDVI and EVI: 4 months missing, and 17 months with under 10 % of the usual pixels. Nearly all of these are in June to October, so the Kharif signal is the weakest.
+  - SOI canals: 3 rows with length 0.0 km and 8 repeated IDs, all in the source. Never add the SOI and Bharat Maps lengths.
+- **Crop data:** 9 years at most, so no series is ready.
+- **1997 record:** confirmed on the official DES portal (26 years), not imported. See `YIELD_MODEL_REPORT.md` §2.1.
+- **Tests:** bundle 24/24, yield 22/22, analysis 27/27.
+- No model trained, no app, frontend or authentication change, nothing installed or committed.
+
+## Data readiness audit (2026-12-15)
+
+- Full inventory, quality findings and ML suitability: `DATA_READINESS_REPORT.md`.
+- Result: no series is ready; there is no Sindhanur yield label. Nothing was trained.
+
+## Historical-average yield baseline (2026-12-15)
+
+- `analysis/yield_baseline.py`: mean, median, min, max, SD and number of years per crop and season, plus production for a given land area. Plain arithmetic, **not ML**. Details: `YIELD_BASELINE.md`.
+- Labelled "Raichur district historical proxy — not Sindhanur-specific". Cotton stays in bales; series with under 3 years give no estimate.
+- **Connected to the app (approved):** `GET /api/yield/baseline` (login required) and a Home panel. Crops: Rice (Paddy), Wheat, Sugarcane; only Rice Kharif has enough records. No database or login change.
+- **Permission to reuse the government figures publicly has not been obtained** (`YIELD_BASELINE.md` §8).
+- Hindi and Kannada wording needs a native-speaker review.
+
 ## Exact next steps
 
 1. **Owner:**
    - Request the drought Government Orders (order number and date per year) and/or KSNDMC rain-gauge data.
-   - Supply Raichur crop statistics.
+   - Get the 1997-98 to 2022-23 Raichur crop statistics: email DES for permission, or download the data.gov.in file from another network.
    - Obtain the UAS Raichur Package of Practices (base fertiliser doses, durations, varieties, numeric soil requirements).
 2. After validation material arrives: validate the provisional SPI (hit rate, false alarms, 2002–03) and decide how to present UNCERTAIN months. Until then the dashboard page stays PROVISIONAL / EXPERIMENTAL and feeds no alerts.
 3. Fill the suitability table from verified sources only, then connect it to the Soil Health Card inputs.

@@ -1,7 +1,8 @@
 
 import logging
+from typing import Annotated, Literal
 
-from fastapi import Depends, FastAPI, HTTPException, Request, Response, status
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import IntegrityError
@@ -19,6 +20,7 @@ from security import (
     verify_password,
 )
 
+from crop_yield import MAX_AREA, YieldBaseline, YieldDataUnavailable, yield_baseline_service
 from drought import DroughtDataUnavailable, DroughtIndex, drought_service
 from weather import Forecast, WeatherUnavailable, weather_service
 
@@ -221,3 +223,25 @@ def get_drought_spi(
         ) from exc
     response.headers["Cache-Control"] = "private, max-age=3600"
     return index
+
+
+# Historical-average yields of Raichur DISTRICT (plain averages, not machine
+# learning, not a forecast, not Sindhanur-specific). Computed offline by
+# analysis/yield_baseline.py. With an area, adds land x historical yield.
+@app.get("/api/yield/baseline", response_model=YieldBaseline)
+def get_yield_baseline(
+    response: Response,
+    area: Annotated[float | None, Query(gt=0, le=MAX_AREA, allow_inf_nan=False)] = None,
+    unit: Literal["acres", "hectares"] = "acres",
+    current_farmer: Farmer = Depends(get_current_farmer),
+):
+    try:
+        baseline = yield_baseline_service.get(area, unit)
+    except YieldDataUnavailable as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=str(exc),
+            headers={"Retry-After": "300"},
+        ) from exc
+    response.headers["Cache-Control"] = "private, max-age=3600"
+    return baseline

@@ -5,6 +5,7 @@ import HeroBanner from "../components/widgets/HeroBanner";
 import NdviPanel from "../components/widgets/NdviPanel";
 import SowingCalendarPanel from "../components/widgets/SowingCalendarPanel";
 import WeatherForecastPanel from "../components/widgets/WeatherForecastPanel";
+import YieldBaselinePanel from "../components/widgets/YieldBaselinePanel";
 
 // Step 2b: the original home layout (hero, .g2, .g3, advisory) with every
 // widget labelled LIVE / ESTIMATE / GENERAL GUIDANCE / SIMULATED.
@@ -22,6 +23,7 @@ function Home({ onNavigate }) {
           <WeatherForecastPanel />
           <NdviPanel />
         </div>
+        <YieldBaselinePanel />
         <AdvisoryPanel onNavigate={onNavigate} />
       </div>
     </div>

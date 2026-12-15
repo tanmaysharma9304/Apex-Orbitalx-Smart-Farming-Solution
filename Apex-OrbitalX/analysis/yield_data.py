@@ -18,6 +18,12 @@ Recognised layouts
            "<CROP> AREA (1000 ha)", "<CROP> PRODUCTION (1000 tons)",
            "<CROP> YIELD (Kg per ha)", optional "<CROP> IRRIGATED AREA (1000 ha)";
            -1 marks a missing value.
+  PREPARED team file, one row per crop x season x year: state, district, taluk,
+           crop, season, agricultural_year ("2014 - 2015" -> 2014), area_hectares,
+           production_value, production_unit, reported_yield, yield_unit.
+           The same DES statistics, so it shares the "DES" family: a year that
+           is also in a data.gov.in file is compared, never counted twice.
+           The stated unit is obeyed: cotton "bales" are never read as tonnes.
 Anything else is reported as UNRECOGNISED and skipped (never guessed).
 """
 
@@ -39,6 +45,10 @@ MAX_AREA_HA = 2_000_000.0                 # any single crop above this is a unit
 # DES reports production of these crops in bales (cotton) or nuts (coconut),
 # not tonnes. Blocked until the owner confirms units from the source.
 UNITS_UNVERIFIED = ("cotton", "coconut", "jute", "mesta", "kapas")
+PREPARED_HEADER = ("state", "district", "taluk", "crop", "season", "agricultural_year", "area_hectares",
+                   "production_value", "production_unit", "reported_yield", "yield_unit")
+PREPARED_UNITS = {"tonnes": "tonnes_per_hectare", "bales": "bales_per_hectare"}   # production -> yield unit
+YIELD_ROUNDING = 0.00501        # source yields are rounded to 2 decimals (t/ha)
 CORE_FIELDS = ("year", "crop", "season", "area_ha", "production_t")
 ICRISAT_COL = re.compile(r"^(.+?) (IRRIGATED AREA|AREA|PRODUCTION|YIELD) \((.+)\)$", re.I)
 
@@ -72,6 +82,8 @@ def is_synthetic_name(path):
 
 def detect_layout(header):
     cols = {norm(c) for c in header}
+    if {norm(c) for c in PREPARED_HEADER} <= cols:
+        return "PREPARED"
     if {"crop", "season", "area", "production"} <= cols:
         return "DES"
     if "distname" in cols and any(ICRISAT_COL.match((c or "").strip()) for c in header):
@@ -80,8 +92,16 @@ def detect_layout(header):
 
 
 def _year(text):
+    """First calendar year. "2014 - 2015" and "2014-15" -> 2014; a range that is
+    not two consecutive years (e.g. "2014 - 2016") is refused, not guessed."""
     text = (text or "").strip()
-    return int(text[:4]) if text[:4].isdigit() else None
+    if not text[:4].isdigit():
+        return None
+    y = int(text[:4])
+    span = re.match(r"\d{4}\s*[-/]\s*(\d{4}|\d{2})$", text)
+    if span and int(span.group(1)) % 100 != (y + 1) % 100:
+        return None
+    return y
 
 
 def _des_record(k, src, rowno):
@@ -90,6 +110,23 @@ def _des_record(k, src, rowno):
         "season": norm(k.get("season")) or "unknown", "year": _year(k.get("cropyear") or k.get("year")),
         "area_ha": num(k.get("area")), "production_t": num(k.get("production")),
         "reported_yield": num(k.get("yield")), "irrigated_area_ha": None,
+    }
+
+
+def _prepared_record(k, src, rowno):
+    value, unit = num(k.get("productionvalue")), (k.get("productionunit") or "").strip().lower()
+    tonnes = unit == "tonnes"
+    matching = PREPARED_UNITS.get(unit) == (k.get("yieldunit") or "").strip().lower()
+    return {
+        "family": "DES", "file": src, "row": rowno, "crop": norm(k.get("crop")),
+        "season": norm(k.get("season")) or "unknown", "year": _year(k.get("agriculturalyear")),
+        "area_ha": num(k.get("areahectares")), "production_t": value if tonnes else None,
+        "reported_yield": num(k.get("reportedyield")) if tonnes else None, "irrigated_area_ha": None,
+        # anything that is not tonnes is kept as stated and excluded later, never converted
+        "unit_problem": None if tonnes and matching else
+        f"production in {unit}, not tonnes (not converted)" if matching else
+        f"unit missing or inconsistent ('{unit}' with yield '{(k.get('yieldunit') or '').strip()}')",
+        "production_value": value,
     }
 
 
@@ -135,7 +172,7 @@ def read_file(path):
         dist = (k.get("districtname") or k.get("district") or k.get("distname") or "").strip()
         states.add(state)
         districts.add((state, dist))
-        y = _year(k.get("cropyear") or k.get("year"))
+        y = _year(k.get("cropyear") or k.get("agriculturalyear") or k.get("year"))
         if y:
             years.add(y)
         if norm(state) != STATE:
@@ -151,20 +188,24 @@ def read_file(path):
             report.setdefault("taluk_rows_skipped", 0)
             report["taluk_rows_skipped"] += 1
             continue
-        recs = [_des_record(k, name, i)] if layout == "DES" else _icrisat_records(r, name, i)
+        if layout == "ICRISAT":
+            recs = _icrisat_records(r, name, i)
+        else:
+            recs = [(_prepared_record if layout == "PREPARED" else _des_record)(k, name, i)]
         for rec in recs:
             has = rec.get("_has")  # ICRISAT: only columns present in this file count as missing
             for f in CORE_FIELDS:
                 if has is not None and {"area_ha": "AREA", "production_t": "PRODUCTION"}.get(f, "") not in has | {""}:
                     continue
-                if rec[f] in (None, "", "unknown"):
+                value = rec.get("production_value") if f == "production_t" and layout == "PREPARED" else rec[f]
+                if value in (None, "", "unknown"):
                     missing[f] = missing.get(f, 0) + 1
         records += recs
     report["coverage"] = {
         "states": len(states), "districts": len(districts),
         "years": [min(years), max(years)] if years else None,
         "raichur_name_variants": sorted(raichur_names),
-        "raichur_rows": len(records) if layout == "DES" else len({r["row"] for r in records}),
+        "raichur_rows": len(records) if layout != "ICRISAT" else len({r["row"] for r in records}),
         "excluded_split_districts": other_split,
         "taluk_columns": taluk_cols,
         "level": "district" if not taluk_cols else "district (taluk rows reported separately)",
@@ -202,6 +243,7 @@ def merge_duplicates(records):
     for key, recs in groups.items():
         base = dict(recs[0])
         base["sources"] = [f"{recs[0]['file']}:{recs[0]['row']}"]
+        base["unit_problem"] = next((r["unit_problem"] for r in recs if r.get("unit_problem")), None)
         conflict = False
         for other in recs[1:]:
             base["sources"].append(f"{other['file']}:{other['row']}")
@@ -235,6 +277,8 @@ def check_record(r):
     warn = []
     if r["year"] is None:
         return "no year", warn, None
+    if r.get("unit_problem"):
+        return r["unit_problem"], warn, None
     if r.get("conflict"):
         return "conflicting duplicate values", warn, None
     if r["area_ha"] is None or r["production_t"] is None:
@@ -246,7 +290,7 @@ def check_record(r):
     yld = r["production_t"] * 1000 / r["area_ha"]
     rep = r["reported_yield"]
     if rep:  # reported value may be kg/ha or t/ha depending on the file version
-        if all(abs(rep - c) / rep > YIELD_TOLERANCE for c in (yld, yld / 1000)):
+        if all(abs(rep - c) / rep > YIELD_TOLERANCE for c in (yld, yld / 1000)) and abs(rep - yld / 1000) > YIELD_ROUNDING:
             return "reported yield != production/area", warn, None
     if yld == 0:
         return "zero yield", warn, None
@@ -293,7 +337,9 @@ def validate(records):
         rep["years"] = [years[0], years[-1]] if years else None
         rep["n_valid"] = len(years)
         rep["gaps"] = sorted(set(range(years[0], years[-1] + 1)) - set(years)) if years else []
-        rep["units"] = "UNVERIFIED (bales/nuts in DES) - blocked" if any(u in key[1] for u in UNITS_UNVERIFIED) else "ok"
+        stated = sorted({r["unit_problem"] for r in recs if r.get("unit_problem")})
+        rep["units"] = ("; ".join(stated) + " - blocked" if stated else
+                        "UNVERIFIED (bales/nuts in DES) - blocked" if any(u in key[1] for u in UNITS_UNVERIFIED) else "ok")
         vals = [v["yield_kg_ha"] for v in rep["valid"]]
         rep["outliers_level"], rep["outliers_change"] = [], []
         if len(vals) >= 5:

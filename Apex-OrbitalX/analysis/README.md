@@ -16,6 +16,11 @@ Standard-library Python only; not imported by the app. Run from `Apex-OrbitalX/`
 | `validate_yield_data.py [--yield-dir] [--out]` | Inspect incoming crop-yield CSVs read-only → `data/derived/yield/validation/` (stdlib). See `docs/YIELD_DATA_GUIDE.md` |
 | `yield_data.py`, `yield_features.py` | Yield reading/validation and feature engineering modules (stdlib) |
 | `train_yield_model.py [--pooled] [--features ...] [--test-years N]` | Raichur **district** yield: gate → chronological split → validation → test; RF/XGBoost/Ridge vs baselines. Needs numpy, scikit-learn, xgboost (system Python, not backend venv). Refuses synthetic input. Exit 3 = insufficient data |
+| `import_bundle.py <folder or zip> [--apply]` | Copy the team's dataset bundle into `data/raw/`: refuses empty ZIPs, never overwrites, verifies SHA-256 (stdlib; dry run by default) |
+| `bundle_data.py` | Read and check the bundle (crop, NDVI/EVI, NASA POWER, groundwater, canals) → `data/derived/team-bundle/` (stdlib) |
+| `tests/test_dataset_bundle.py` | Bundle tests: real headers and, when present, the real files (read-only). No training |
+| `yield_baseline.py [--crop --season --area --area-unit] [--write]` | Historical-average yields for Raichur **district** (plain arithmetic, **not ML**); production for a given land area. See `docs/YIELD_BASELINE.md` |
+| `tests/test_yield_baseline.py` | Baseline tests (stdlib) |
 | `tests/test_analysis.py` | `python analysis/tests/test_analysis.py -v` |
 | `tests/test_yield_model.py` | Yield pipeline tests; synthetic fixtures in `tests/fixtures/yield/` and temp folders only |
 

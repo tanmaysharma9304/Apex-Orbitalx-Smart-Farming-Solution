@@ -14,7 +14,7 @@ Legend:
 | **Drought (SPI)** | ✅ IMD gridded rainfall, 1991–2025: 35 complete years, 420/420 months, 0 missing. ✅ ERA5 and NASA POWER for comparison. ⛔ Official declared-drought orders not obtained (§2.6). | **Series selected (§5):** the IMD Sindhanur cell is primary, with 2002–03 flagged, and the IMD 3×3 average is a mandatory sensitivity companion. Quality-gated SPI-1/3/6 have been computed but are **PROVISIONAL**, because there are no official records to validate them against. |
 | **Crop suitability** | ⚠️ SoilGrids at 3 rural points (modelled, very wide uncertainty); ✅ climate; ✅ **Raichur district crop guidance** (ICAR-CRIDA / UAS Raichur contingency plan, §2.8); ⛔ numeric crop requirements such as pH or rainfall (ECOCROP not working, §2.7) | A rule-based **sowing-window and water-regime** lookup is possible at **district level** (cited, 36 rows). Numeric soil and climate thresholds are still unavailable. Nothing is validated for Sindhanur. |
 | **Heat stress / future SPEI** | ✅ IMD 1° maximum/minimum temperature, 1991–2025 (§2.5) | Temperature is kept separate from SPI. The sources agree well (daily correlation 0.90–0.95). |
-| **Yield prediction** | ⛔ None. Official crop-statistics portals were unreachable or blocked automated access. | **Blocked** until the owner downloads Raichur statistics. District-level only, about 20–50 rows per crop. |
+| **Yield prediction** | 🟡 2026-12-15: team file with 9 years (2014-15 to 2022-23). A 26-year official record exists but is not imported. | **Blocked** until at least 20 usable years are in `data/raw/crop-yield/`. District-level only, about 20–50 rows per crop. |
 | **Crop health** | ⛔ MODIS unreachable from this network | Needs an Earthdata or Copernicus account (owner) and field boundaries (Phase 4). NDVI/EVI are **vegetation indicators, not disease diagnoses**. |
 
 ## 2. Inspected datasets
@@ -184,7 +184,7 @@ Legend:
 |---|---|---|---|
 | MODIS MOD13Q1 NDVI/EVI (250 m, 16-day) | ORNL DAAC web service | **Host unreachable from this network** (DNS resolves; 2 connection attempts and 1 check failed). Stopped, as instructed. | Owner creates a NASA Earthdata account and orders a point sample with the AppEEARS tool, or a Copernicus account for Sentinel-2. |
 | ICRISAT District Level Data | https://data.icrisat.org/dld/ | Connection refused | **Owner:** open the link, register if required, read the terms. |
-| DES district-season crop statistics | data.gov.in (Government Open Data License – India) | HTTP 403 to automated access | **Owner:** download the Raichur rows. |
+| DES district-season crop statistics | data.gov.in (Government Open Data License – India) | HTTP 403 to automated access. _2026-12-15: 9 years received from the team; a 26-year record is confirmed on the DES portal (`YIELD_MODEL_REPORT.md` §2.1)._ | **Owner:** obtain the 1997-98 to 2022-23 rows. |
 | UPAg / DES portals | upag.gov.in, aps.dac.gov.in | JavaScript-only / refused | Owner, manual |
 
 ## 4. IMD certificate error (resolved; verification never disabled)

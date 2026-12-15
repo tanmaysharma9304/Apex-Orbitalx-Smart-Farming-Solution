@@ -60,3 +60,16 @@ desktop.ini
 # Third-party samples stay local; each has its own licence.
 Apex-OrbitalX/data/raw/
 Apex-OrbitalX/data/derived/
+
+# ---------- Team dataset bundle (repository root only) ----------
+# The leading "/" matters: it must NOT match source folders such as
+# Apex-OrbitalX/frontend/src/data/.
+/data/
+
+# ---------- Archives (datasets are shared as ZIPs; never commit them) ----------
+*.zip
+*.7z
+*.rar
+*.tar
+*.tar.gz
+*.tgz
