@@ -63,6 +63,8 @@ export function parseArea(text) {
 }
 
 export async function fetchYieldBaseline(token, { area, unit = "acres", signal } = {}) {
-  const query = area == null ? "" : `?area=${encodeURIComponent(area)}&unit=${encodeURIComponent(unit)}`;
+  // "unit" always comes first: this address differs from the one used before
+  // replies became no-cache, so a browser cannot reuse an old one-hour copy.
+  const query = `?unit=${encodeURIComponent(unit)}${area == null ? "" : `&area=${encodeURIComponent(area)}`}`;
   return normalizeYieldBaseline(await apiRequest(`/api/yield/baseline${query}`, { token, signal }));
 }

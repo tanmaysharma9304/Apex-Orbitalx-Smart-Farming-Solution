@@ -243,5 +243,6 @@ def get_yield_baseline(
             detail=str(exc),
             headers={"Retry-After": "300"},
         ) from exc
-    response.headers["Cache-Control"] = "private, max-age=3600"
+    # no-cache: newly added crop records must show at once, not after an old copy expires
+    response.headers["Cache-Control"] = "private, no-cache"
     return baseline

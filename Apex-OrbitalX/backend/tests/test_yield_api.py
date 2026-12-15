@@ -82,7 +82,7 @@ class YieldApi(unittest.TestCase):
         r = self.get()
         b = r.json()
         self.assertEqual(r.status_code, 200)
-        self.assertTrue(r.headers["cache-control"].startswith("private"))
+        self.assertEqual(r.headers["cache-control"], "private, no-cache")    # new records must show at once
         self.assertEqual(b["label"], LABEL)
         self.assertIn("Not a machine-learning prediction", b["method"])
         self.assertIn("not been confirmed", b["source"]["reusePermission"])

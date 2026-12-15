@@ -76,8 +76,8 @@ test("the request carries the login token and the area", async (t) => {
   });
   await fetchYieldBaseline("tok");
   await fetchYieldBaseline("tok", { area: 2.5, unit: "acres" });
-  assert.ok(calls[0][0].endsWith("/api/yield/baseline"));
-  assert.ok(calls[1][0].endsWith("/api/yield/baseline?area=2.5&unit=acres"));
+  assert.ok(calls[0][0].endsWith("/api/yield/baseline?unit=acres"));
+  assert.ok(calls[1][0].endsWith("/api/yield/baseline?unit=acres&area=2.5"));
   assert.ok(calls.every((c) => c[1] === "Bearer tok"));
 });
 

@@ -92,7 +92,7 @@ raw files -> analysis/yield_baseline.py --write -> data/derived/yield/baseline/*
 **Endpoint:** `GET /api/yield/baseline?area=2.5&unit=acres`
 - `area` is optional: above 0, up to 10,000. `unit` is `acres` (default) or `hectares`.
 - Each season lists every year used (`years`) and every year without data (`yearsWithoutData`).
-- The browser may reuse a reply for up to one hour (`Cache-Control: private, max-age=3600`).
+- Browsers must not reuse an old reply (`Cache-Control: private, no-cache`), so new records show after a page refresh.
 - No valid login: 401. Bad area or unit: 422. File missing or invalid: 503 with a general message.
 
 **What the farmer sees, in this order:**
