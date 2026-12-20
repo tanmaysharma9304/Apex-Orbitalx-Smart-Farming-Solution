@@ -2,6 +2,7 @@ import { useState } from "react";
 import DataBadge from "../components/ui/DataBadge";
 import Icon from "../components/ui/Icon";
 import Panel from "../components/ui/Panel";
+import WatchDays from "../components/widgets/WatchDays";
 import { HazardIcon } from "../components/widgets/WeatherIcons";
 import WidgetStatus from "../components/widgets/WidgetStatus";
 import { HAZARD_NAMES, riskAdvice, riskSummary } from "../components/widgets/riskText";
@@ -16,6 +17,8 @@ const FILTERS = ["All", "High", "Medium", "Low"];
 const OFFICIAL_SOURCES = [
   { name: "IMD (India Meteorological Department)", href: "https://mausam.imd.gov.in/", what: "Official weather warnings for India" },
   { name: "KSNDMC (Karnataka)", href: "https://www.ksndmc.org/", what: "Karnataka drought, rain and disaster monitoring" },
+  { name: "SACHET (NDMA)", href: "https://sachet.ndma.gov.in/", what: "Official disaster alerts for your area" },
+  { name: "Central Water Commission", href: "https://ffs.india-water.gov.in/", what: "Official flood forecast for rivers" },
 ];
 
 // Original Hazard Alerts page (severity tabs + alert cards). Instead of the
@@ -67,6 +70,8 @@ function HazardsPage() {
           </div>
         </WidgetStatus>
 
+        {data && <WatchDays days={data.days} />}
+
         <Panel icon="info" title={t("Official warnings")} badge={<DataBadge kind="guidance" />}>
           <div className="card">
             {OFFICIAL_SOURCES.map((s) => (
@@ -79,6 +84,7 @@ function HazardsPage() {
               </div>
             ))}
           </div>
+          <p className="muted small-note">{t("River and dam levels are not connected to this app. Check the official websites for floods from the Tungabhadra.")}</p>
           <p className="muted small-note">{t("How the estimate works: dry spell = total rain in 16 days; flood = highest 3-day rain; heat = hottest day; thunderstorm = storm days in the next 7 days.")}</p>
         </Panel>
       </div>

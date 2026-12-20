@@ -9,6 +9,7 @@ import { useLanguage } from "../../i18n/LanguageContext";
 //   simulated - made-up illustration, NOT real data
 //   demo      - example values that only show how a screen will look
 //   input     - numbers the farmer typed in
+//   history   - recorded past data from a named source, not a forecast
 //   experimental - provisional analysis, NOT validated (e.g. the SPI drought index)
 const LABELS = {
   live: "LIVE",
@@ -18,6 +19,7 @@ const LABELS = {
   simulated: "SIMULATED",
   demo: "DEMONSTRATION DATA",
   input: "YOUR INPUT",
+  history: "PAST DATA",
   experimental: "PROVISIONAL / EXPERIMENTAL",
 };
 

@@ -6,6 +6,8 @@ import { createRoot } from 'react-dom/client'
 import './styles/dashboard.css'
 import './styles/dashboard-react.css'
 import App from './App.jsx'
+// The farmer-first look: green and white. Last, so that it can restyle the rest.
+import './styles/farmer.css'
 import { LanguageProvider } from './i18n/LanguageContext.jsx'
 import { PreferencesProvider } from './context/PreferencesContext.jsx'
 

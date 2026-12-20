@@ -376,6 +376,68 @@ span.data-badge.area { color: #854d0e; background: #fef3c7; border-color: #e5c66
 .stock-facts { margin-bottom: 14px; }
 .stock-facts .facts + .stage-text { margin-top: 10px; }
 
+/* ---------- Fields, monitoring, history, market, money, wildlife ---------- */
+span.data-badge.history { color: #155e75; background: #d9f3f8; border-color: #93d3e0; }
+.field-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 6px 10px; margin-bottom: 8px; }
+.field-head h4 { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.field-head .pill { padding: 3px 12px; }
+.crop-compare li .flist { margin-top: auto; }
+.crop-compare .stage-text:last-of-type { margin-bottom: 12px; }
+.explore .flist { grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
+.flist button { min-height: 44px; }
+.next-panel { margin-top: 14px; }
+.plan-facts { margin: 0; line-height: 1.5; }
+.plan-facts dt { color: var(--muted); font-size: 13px; font-weight: 600; }
+.plan-facts dd { margin: 0 0 8px; }
+
+.link-list { list-style: none; margin: 0; padding: 0; display: grid; }
+.link-list li { display: grid; gap: 2px; padding: 6px 0; border-top: 1px solid var(--line); }
+.link-list li:first-child { border-top: 0; }
+.link-list a { min-height: 32px; display: flex; align-items: center; color: var(--info); font-weight: 700; text-decoration: underline; }
+.link-list span { font-size: 13.5px; line-height: 1.45; }
+
+.place-input { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 14px; }
+.place-input .btn { min-height: 44px; }
+.place-input .link { min-height: 44px; }
+.place-input small { flex: 1 1 100%; margin: 0; }
+.place-input small:empty { display: none; }
+.field input[type="file"] { width: 100%; min-height: 44px; }
+.field-photo { display: block; width: min(100%, 320px); max-height: 240px; object-fit: cover; border-radius: 10px; margin-top: 4px; }
+.field-list { margin-bottom: 16px; }
+.field-list .confirm { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.records-note { margin: 0 0 12px; }
+.history-filter { max-width: 260px; margin-bottom: 12px; }
+.watch-tags { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+
+.area-sketch { display: grid; gap: 8px 20px; align-items: center; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+.area-sketch svg { width: 100%; max-width: 320px; margin: 0 auto; display: block; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+.area-sketch text { font-size: 11px; fill: var(--muted); }
+.area-sketch .ring { fill: none; stroke: var(--line); stroke-width: 1.5; }
+.area-sketch .north { font-weight: 700; fill: var(--ink); }
+.area-sketch .town { fill: var(--ink); }
+.area-sketch .spot circle { fill: var(--blue); stroke: var(--card); stroke-width: 2; }
+.area-sketch .spot text { fill: #fff; font-weight: 800; }
+.sketch-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; overflow-wrap: anywhere; }
+
+.rain-bars, .price-chart { outline-offset: 2px; }
+.rain-bars text, .price-chart text { font-size: 12px; fill: var(--muted); }
+.grid-line { stroke: var(--line); stroke-width: 1; }
+.rain-bars .rain-bar { fill: var(--spi-wet); }
+.rain-bars .rain-bar.suspect { fill: var(--spi-flag); }
+.rain-bars .rain-bar.active { stroke: var(--ink); stroke-width: 2; }
+.rain-bars .mean-line { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 7 5; }
+.price-chart .trend { fill: none; stroke: var(--spi-wet); stroke-width: 2; }
+.price-chart .dot { fill: var(--spi-wet); stroke: var(--card); stroke-width: 2; }
+.chart-key { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.chart-key span { display: inline-flex; align-items: center; gap: 6px; }
+.chart-key i { width: 14px; height: 10px; border-radius: 2px; background: var(--spi-wet); }
+.chart-key i.suspect { background: var(--spi-flag); }
+.chart-key i.key-mean { height: 0; border-radius: 0; background: none; border-top: 2px dashed var(--ink); }
+.rain-read { margin-top: 12px; }
+.rain-table { width: 100%; max-width: 520px; margin-top: 12px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.rain-table th, .rain-table td { padding: 7px 8px; text-align: right; border-bottom: 1px solid var(--line); }
+.rain-table th:first-child { text-align: left; font-weight: 600; }
+
 /* ---------- Home banner slideshow ---------- */
 .home .hero { min-height: clamp(280px, 26vw, 420px); display: flex; align-items: center; }
 .home .hero .txt { padding-bottom: 56px; }

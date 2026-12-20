@@ -1,6 +1,33 @@
 // Texts are [English, Hindi, Kannada], copied from reference/existing-frontend.html.
 // Details change: farmers must verify on the official website before applying.
 
+// What each scheme helps with: [id, English label, [scheme names]].
+export const SCHEME_NEEDS = [
+  ["income", "Income support", ["PM-KISAN"]],
+  ["insurance", "Crop insurance", ["PMFBY (Crop Insurance)"]],
+  ["credit", "Loans", ["Kisan Credit Card"]],
+  ["soil", "Soil test", ["Soil Health Card"]],
+  ["water", "Water and solar pumps", ["PM-KUSUM"]],
+];
+
+// General steps. Nothing is submitted from this app.
+export const APPLY_STEPS = [
+  { id: "rules", text: "Read who can apply and the last date on the official website." },
+  { id: "fid", text: "Ask at the Raitha Samparka Kendra if you need a FRUITS farmer number (FID)." },
+  { id: "papers", text: "Keep ready: identity card, bank passbook, land or lease papers and mobile number." },
+  { id: "apply", text: "Apply on the official website or at the office. Do not pay an agent for a free form." },
+  { id: "receipt", text: "Keep the receipt or application number and ask when to check again." },
+];
+
+export const INSTITUTIONS = [
+  { href: "tel:18001801551", name: "1800-180-1551", what: "Kisan Call Centre: free farm advice by phone" },
+  { href: "https://www.myscheme.gov.in/", name: "myScheme", what: "Find more government schemes that fit you" },
+  { href: "https://fruits.karnataka.gov.in/", name: "FRUITS", what: "Karnataka farmer registration" },
+  { href: "https://kkisan.karnataka.gov.in/", name: "K-KISAN", what: "Karnataka agriculture scheme services" },
+  { href: "https://raitamitra.karnataka.gov.in/", name: "Raitamitra", what: "Karnataka Department of Agriculture" },
+  { href: "https://uasraichur.karnataka.gov.in/", name: "UAS Raichur", what: "Agricultural university for this region" },
+];
+
 // [name, official URL, [benefit en/hi/kn], [who can apply en/hi/kn]]
 export const SCHEMES = [
   ["PM-KISAN","https://pmkisan.gov.in/",["₹6,000 per year in 3 instalments, paid directly to your bank account.","₹6,000 प्रति वर्ष, 3 किस्तों में सीधे बैंक खाते में।","ವರ್ಷಕ್ಕೆ ₹6,000, 3 ಕಂತುಗಳಲ್ಲಿ ನೇರವಾಗಿ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ."],["Landholding farmer families. Some groups, such as income-tax payers, are excluded.","भूमिधारक किसान परिवार। आयकरदाता जैसे कुछ वर्ग बाहर हैं।","ಭೂಮಿ ಹೊಂದಿರುವ ರೈತ ಕುಟುಂಬಗಳು. ಆದಾಯ ತೆರಿಗೆ ಪಾವತಿದಾರರಂತಹ ಕೆಲವರು ಹೊರಗೆ."]],

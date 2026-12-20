@@ -39,7 +39,7 @@ function NutrientStatus({ soilTest, onNavigate }) {
         ))}
       </dl>
       <p className="muted small-note">
-        {t("Levels follow common Soil Health Card ranges. The app does not give doses: show your card to your Raitha Samparka Kendra and ask how much to use.")}
+        {t("Levels follow common Soil Health Card ranges. The app does not work out doses from your test: show your card to your Raitha Samparka Kendra and ask how much to use.")}
       </p>
     </Panel>
   );

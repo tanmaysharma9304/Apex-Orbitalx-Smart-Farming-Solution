@@ -6,7 +6,7 @@ export default {
   icon: "coins",
   about: "Know your costs, prepare to sell and record your sales.",
   // Pages that already work: a page id, or { page, label } for one part of a page.
-  uses: ["profit", "schemes"],
+  uses: ["market", "profit", "finance", "schemes"],
   planned: [
     "Real market prices from Agmarknet, not example prices.",
   ],

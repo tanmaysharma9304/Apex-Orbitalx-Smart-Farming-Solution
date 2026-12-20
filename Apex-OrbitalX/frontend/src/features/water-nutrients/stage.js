@@ -9,7 +9,7 @@ export default {
   uses: ["today", "advisory", "soil"],
   planned: [
     "An irrigation schedule for your saved fields.",
-    "Fertilizer doses for your crop, once we have a checked official guide.",
+    "Fertilizer doses worked out from your own soil test.",
   ],
   load: () => import("./Page.jsx"),
 };

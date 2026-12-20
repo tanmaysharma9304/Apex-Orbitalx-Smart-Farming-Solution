@@ -39,7 +39,7 @@ function DashboardLayout({ currentPage, sideOpen, setSideOpen, onNavigate, child
           <TopBar sideOpen={sideOpen} onOpenSide={() => setSideOpen(true)} onNavigate={onNavigate} />
           <main id="view">{children}</main>
         </div>
-        <BottomNav currentPage={currentPage} sideOpen={sideOpen} onOpenSide={() => setSideOpen(true)} onNavigate={onNavigate} />
+        <BottomNav currentPage={currentPage} onNavigate={onNavigate} />
       </div>
     </>
   );

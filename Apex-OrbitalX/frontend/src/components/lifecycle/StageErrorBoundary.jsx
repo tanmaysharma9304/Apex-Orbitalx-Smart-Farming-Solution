@@ -6,14 +6,14 @@ function StageError() {
   return (
     <div className="work">
       <section className="panel widget-err" role="alert">
-        <p>{t("This step could not be opened. The rest of the app still works.")}</p>
+        <p>{t("This page could not be opened. The rest of the app still works.")}</p>
         <button type="button" className="btn" onClick={() => window.location.reload()}>{t("Reload")}</button>
       </section>
     </div>
   );
 }
 
-// Keeps a fault in one stage (or a failed download of its code) inside that stage.
+// Keeps a fault in one page (or a failed download of its code) inside that page.
 class StageErrorBoundary extends Component {
   state = { failed: false };
 

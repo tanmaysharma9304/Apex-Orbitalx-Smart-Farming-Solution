@@ -6,7 +6,7 @@ export default {
   icon: "sat",
   about: "Follow your crop's growth and the weather risks around it.",
   // Pages that already work: a page id, or { page, label } for one part of a page.
-  uses: ["growth", "hazards", "advisory"],
+  uses: ["monitoring", "fields", "growth", "hazards", "advisory"],
   planned: [
     "Satellite crop health, once real satellite data is connected.",
   ],

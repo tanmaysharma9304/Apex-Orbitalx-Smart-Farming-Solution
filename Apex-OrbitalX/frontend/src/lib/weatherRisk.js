@@ -87,5 +87,15 @@ export function dayRisk(hazard, day, allRisks) {
   }
 }
 
+// Days that reach Medium or High by themselves: [{ day, hazards: [{id, level}] }].
+// A dry spell is about many days together, so it is not listed here.
+export const watchDays = (days) =>
+  (days || [])
+    .map((day) => ({
+      day,
+      hazards: ["flood", "heat", "storm"].map((id) => ({ id, level: dayRisk(id, day, []) })).filter((h) => h.level !== "Low"),
+    }))
+    .filter((d) => d.hazards.length > 0);
+
 // Total rain expected over the next `n` days (for advisories).
 export const rainNextDays = (days, n) => sum((days || []).slice(0, n).map((d) => d.rain));

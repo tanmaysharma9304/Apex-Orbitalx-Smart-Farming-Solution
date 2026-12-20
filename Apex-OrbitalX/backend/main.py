@@ -8,6 +8,15 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from assistant import (
+    AssistantAnswer,
+    AssistantRequest,
+    AssistantUnavailable,
+    SpeechRequest,
+    assistant_limiter,
+    assistant_service,
+    speech_limiter,
+)
 from config import SERVICE_DISTRICT, SERVICE_TALUK, settings
 from database import get_db, test_connection
 from models import Farmer
@@ -266,3 +275,54 @@ def get_area_soil(
         ) from exc
     response.headers["Cache-Control"] = "private, max-age=3600"
     return soil
+
+
+# Farm assistant: the farmer's question answered by Google Gemini from the facts
+# the app already shows. Every answer is checked in assistant.py. Nothing is stored.
+@app.post("/api/assistant", response_model=AssistantAnswer)
+def ask_assistant(
+    question: AssistantRequest,
+    response: Response,
+    current_farmer: Farmer = Depends(get_current_farmer),
+):
+    wait = assistant_limiter.take(current_farmer.farmer_id)
+    if wait is not None:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Too many questions for now. Please try again later.",
+            headers={"Retry-After": str(wait)},
+        )
+    try:
+        answer = assistant_service.answer(question)
+    except AssistantUnavailable as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=str(exc),
+            headers={"Retry-After": "30"},
+        ) from exc
+    response.headers["Cache-Control"] = "no-store"
+    return answer
+
+
+# The same answer read aloud, for devices without a Hindi or Kannada voice.
+@app.post("/api/assistant/speech", response_class=Response)
+def speak_answer(
+    speech: SpeechRequest,
+    current_farmer: Farmer = Depends(get_current_farmer),
+):
+    wait = speech_limiter.take(current_farmer.farmer_id)
+    if wait is not None:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Too many questions for now. Please try again later.",
+            headers={"Retry-After": str(wait)},
+        )
+    try:
+        audio = assistant_service.speech(speech.text)
+    except AssistantUnavailable as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=str(exc),
+            headers={"Retry-After": "30"},
+        ) from exc
+    return Response(audio, media_type="audio/wav", headers={"Cache-Control": "no-store"})

@@ -50,6 +50,18 @@ class Settings(BaseSettings):
     jwt_algorithm: Literal["HS256"] = "HS256"
     access_token_expire_minutes: int = Field(default=60, ge=5, le=1440)
 
+    # ---------- Farm assistant (optional) ----------
+    # Without a key the app works as before and the assistant says it is unavailable.
+    gemini_api_key: SecretStr | None = None
+    # Tried in this order.
+    gemini_models: list[str] = ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite"]
+    # Read an answer aloud, for devices without a Hindi or Kannada voice. A free
+    # key allows only about 10 sounds a day for each model (December 2026).
+    # The lite model misread an amount in our test, so it comes second.
+    gemini_voice_models: list[str] = [
+        "gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts", "gemini-3.1-flash-tts-preview",
+    ]
+
     # ---------- App ----------
     environment: Literal["development", "production"] = "development"
     cors_origins: list[str] = [

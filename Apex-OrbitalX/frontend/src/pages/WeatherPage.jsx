@@ -1,7 +1,7 @@
 import { useState } from "react";
 import DataBadge from "../components/ui/DataBadge";
+import PageLinks from "../components/ui/PageLinks";
 import Panel from "../components/ui/Panel";
-import NdviPanel from "../components/widgets/NdviPanel";
 import WeatherForecastPanel from "../components/widgets/WeatherForecastPanel";
 import WidgetStatus from "../components/widgets/WidgetStatus";
 import { useForecast } from "../context/ForecastContext";
@@ -58,7 +58,7 @@ function ForecastChart({ days, layer, units, locale, selected, onSelect }) {
   );
 }
 
-function WeatherPage() {
+function WeatherPage({ onNavigate }) {
   const { status, data, error, retry } = useForecast();
   const { units } = usePreferences();
   const { t, locale } = useLanguage();
@@ -67,7 +67,7 @@ function WeatherPage() {
 
   return (
     <>
-      <PageHeader title={t("Weather & Satellite")} subtitle={t("16-day forecast for Sindhanur Taluk")} />
+      <PageHeader title={t("Weather Forecast")} subtitle={t("16-day forecast for Sindhanur Taluk")} />
       <div className="work">
         <Panel
           icon="sat"
@@ -91,7 +91,9 @@ function WeatherPage() {
         </Panel>
         <div className="g2 g2-auto">
           <WeatherForecastPanel />
-          <NdviPanel />
+          <Panel icon="check" title={t("What you can use now")}>
+            <PageLinks ids={["hazards", "satellite", "history"]} onNavigate={onNavigate} />
+          </Panel>
         </div>
       </div>
     </>

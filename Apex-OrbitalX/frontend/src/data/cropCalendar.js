@@ -2,9 +2,12 @@
 // Source: the sowing-month table in the original Apex OrbitalX prototype (CD.sow).
 // Farmers should confirm timing with the local Raitha Samparka Kendra or
 // UAS Raichur. Months are 1-12.
+// Paddy: the prototype also listed December and January. That second crop needs
+// Tungabhadra canal water that is not released every year, so it is not a usual
+// sowing time here (see SECOND_CROP in lib/suitability.js).
 // names: [English, Hindi, Kannada] - from the original handbook (HB/CN).
 export const SOWING_CALENDAR = [
-  { id: "Paddy", names: ["Paddy", "धान", "ಭತ್ತ"], months: [6, 7, 12, 1], season: "Kharif / Summer (canal)" },
+  { id: "Paddy", names: ["Paddy", "धान", "ಭತ್ತ"], months: [6, 7], season: "Kharif" },
   { id: "Maize", names: ["Maize", "मक्का", "ಮೆಕ್ಕೆಜೋಳ"], months: [6, 7, 10, 11, 12], season: "Kharif / Rabi" },
   { id: "Cotton", names: ["Cotton", "कपास", "ಹತ್ತಿ"], months: [6, 7], season: "Kharif" },
   { id: "Tur", names: ["Red gram (Tur)", "अरहर (तुअर)", "ತೊಗರಿ"], months: [6, 7], season: "Kharif" },

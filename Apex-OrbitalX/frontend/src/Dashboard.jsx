@@ -1,16 +1,23 @@
-import { useCallback, useEffect, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useState } from "react";
+import FieldBar from "./components/farm/FieldBar";
 import DashboardLayout from "./components/layout/DashboardLayout";
+import StageErrorBoundary from "./components/lifecycle/StageErrorBoundary";
 import StageHost from "./components/lifecycle/StageHost";
 import { findStage } from "./config/lifecycle";
 import { findPage } from "./config/navigation";
+import { FarmProvider } from "./context/FarmContext";
+import { FieldsProvider } from "./context/FieldsContext";
 import { ForecastProvider } from "./context/ForecastContext";
 import { JourneyProvider } from "./context/JourneyContext";
 import { useHashRoute } from "./hooks/useHashRoute";
+import { useLanguage } from "./i18n/LanguageContext";
 import AdvisoryPage from "./pages/AdvisoryPage";
 import ComingSoon from "./pages/ComingSoon";
 import CropGroupsPage from "./pages/CropGroupsPage";
 import CropGrowthPage from "./pages/CropGrowthPage";
+import DailyPage from "./pages/DailyPage";
 import DroughtPage from "./pages/DroughtPage";
+import FarmerHome from "./pages/FarmerHome";
 import HandbookPage from "./pages/HandbookPage";
 import HazardsPage from "./pages/HazardsPage";
 import Home from "./pages/Home";
@@ -24,7 +31,9 @@ import WeatherPage from "./pages/WeatherPage";
 
 // Implemented pages. Anything else in config/navigation.js shows <ComingSoon/>.
 const PAGES = {
-  home: Home,
+  home: FarmerHome,
+  overview: Home,
+  daily: DailyPage,
   advisory: AdvisoryPage,
   crops: CropGroupsPage,
   drought: DroughtPage,
@@ -38,10 +47,33 @@ const PAGES = {
   weather: WeatherPage,
   settings: Settings,
   profile: Profile,
+  // Downloaded only when they are first opened.
+  farm: lazy(() => import("./pages/MyFarmPage")),
+  recommend: lazy(() => import("./pages/RecommendPage")),
+  alerts: lazy(() => import("./pages/AlertsPage")),
+  types: lazy(() => import("./pages/CropTypesPage")),
+  post: lazy(() => import("./pages/PostProcessingPage")),
+  more: lazy(() => import("./pages/MorePage")),
+  ai: lazy(() => import("./pages/AiPage")),
+  features: lazy(() => import("./pages/FeaturesPage")),
+  fields: lazy(() => import("./pages/FieldsPage")),
+  finance: lazy(() => import("./pages/FinancePage")),
+  history: lazy(() => import("./pages/HistoryPage")),
+  market: lazy(() => import("./pages/MarketPage")),
+  monitoring: lazy(() => import("./pages/MonitoringPage")),
+  satellite: lazy(() => import("./pages/SatellitePage")),
+  wildlife: lazy(() => import("./pages/WildlifePage")),
 };
+
+// Downloaded after the page, so it does not slow the first screen.
+const Assistant = lazy(() => import("./components/assistant/Assistant"));
+
+// Pages about one field show the field switcher, like all step pages. Home has its own.
+const FIELD_PAGES = ["farm", "recommend", "daily", "today", "growth", "soil", "profit", "finance", "history"];
 
 function Dashboard() {
   const { page, navigate } = useHashRoute();
+  const { t } = useLanguage();
 
   // The mobile drawer remembers which page it was opened on, so it closes
   // automatically whenever the page changes (menu click, link, Back button).
@@ -58,7 +90,11 @@ function Dashboard() {
   const content = findStage(page) ? (
     <StageHost stageId={page} onNavigate={navigate} />
   ) : Page ? (
-    <Page onNavigate={navigate} />
+    <StageErrorBoundary key={page}>
+      <Suspense fallback={<p className="work muted" role="status">{t("Loading…")}</p>}>
+        <Page onNavigate={navigate} />
+      </Suspense>
+    </StageErrorBoundary>
   ) : (
     <ComingSoon page={findPage(page)} onNavigate={navigate} />
   );
@@ -66,16 +102,22 @@ function Dashboard() {
   // One live forecast fetch, shared by the Home widgets and the top-bar bell.
   return (
     <ForecastProvider>
-      <JourneyProvider>
-        <DashboardLayout
-          currentPage={page}
-          sideOpen={sideOpen}
-          setSideOpen={setSideOpen}
-          onNavigate={navigate}
-        >
-          {content}
-        </DashboardLayout>
-      </JourneyProvider>
+      <FieldsProvider>
+        <JourneyProvider>
+          <FarmProvider>
+            <DashboardLayout
+              currentPage={page}
+              sideOpen={sideOpen}
+              setSideOpen={setSideOpen}
+              onNavigate={navigate}
+            >
+              {(FIELD_PAGES.includes(page) || findStage(page)) && <FieldBar canAdd={page === "farm"} onNavigate={navigate} />}
+              {content}
+            </DashboardLayout>
+            <Suspense fallback={null}><Assistant hidden={sideOpen} /></Suspense>
+          </FarmProvider>
+        </JourneyProvider>
+      </FieldsProvider>
     </ForecastProvider>
   );
 }

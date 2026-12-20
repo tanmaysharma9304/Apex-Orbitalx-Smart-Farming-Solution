@@ -86,7 +86,7 @@ function TopBar({ sideOpen, onOpenSide, onNavigate }) {
               <p className="muted pop-empty">{t("No weather risks above Low in the next 16 days.")}</p>
             )}
             {raised.map((risk) => (
-              <button key={risk.id} type="button" className="it" onClick={() => go("hazards")}>
+              <button key={risk.id} type="button" className="it" onClick={() => go("alerts")}>
                 <span className={`badge ${risk.level}`}>{t(risk.level)}</span>
                 <span>
                   <b>{t(HAZARD_NAMES[risk.id])}</b>
@@ -132,8 +132,11 @@ function TopBar({ sideOpen, onOpenSide, onNavigate }) {
             <button type="button" className="it" role="menuitem" onClick={() => go("profile")}>
               <Icon name="user" /><span>{t("My Profile")}</span>
             </button>
-            <button type="button" className="it" role="menuitem" onClick={() => go("fields")}>
-              <Icon name="pin" /><span>{t("My Fields")}</span>
+            <button type="button" className="it" role="menuitem" onClick={() => go("farm")}>
+              <Icon name="pin" /><span>{t("My Farm")}</span>
+            </button>
+            <button type="button" className="it" role="menuitem" onClick={() => go("more")}>
+              <Icon name="grid" /><span>{t("More tools")}</span>
             </button>
             <button type="button" className="it" role="menuitem" onClick={() => go("settings")}>
               <Icon name="gear" /><span>{t("Settings")}</span>

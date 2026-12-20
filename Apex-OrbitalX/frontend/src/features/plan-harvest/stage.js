@@ -6,7 +6,7 @@ export default {
   icon: "cal",
   about: "See when your crop should be ready and prepare for harvest.",
   // Pages that already work: a page id, or { page, label } for one part of a page.
-  uses: ["growth", { page: "home", label: "Historical yield (district average)" }, "weather"],
+  uses: ["growth", { page: "overview", label: "Historical yield (district average)" }, "weather"],
   planned: [
     "A yield estimate for your own field, once it can be checked against real harvests.",
   ],

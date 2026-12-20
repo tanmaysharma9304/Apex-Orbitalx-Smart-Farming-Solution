@@ -53,6 +53,16 @@ export function monthName(month, locale = "en-IN") {
   return formatDate(new Date(2000, month - 1, 1), locale, { month: "short" });
 }
 
+// { year: 2027, month: 6 } -> "June 2027"
+export function monthYear({ year, month }, locale = "en-IN") {
+  return formatDate(new Date(year, month - 1, 1), locale, { month: "long", year: "numeric" });
+}
+
+// A ref for a chart that scrolls sideways on phones: start at the newest data.
+export const showNewest = (el) => {
+  if (el) el.scrollLeft = el.scrollWidth;
+};
+
 // local Date or time -> "2026-12-14" (no UTC shift)
 export function toISODate(date) {
   const d = new Date(date);
